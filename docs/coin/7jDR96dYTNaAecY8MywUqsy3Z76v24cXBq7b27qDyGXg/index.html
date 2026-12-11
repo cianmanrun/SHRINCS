@@ -392,7 +392,7 @@ const J = async (u, o) => {
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
-    const version = file === 'launches' ? '?v=445c5ebf98ca' : '';
+    const version = file === 'launches' ? '?v=36c335be1a07' : '';
     const response = await fetch('/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};
