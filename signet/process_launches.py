@@ -27,6 +27,9 @@ def commit(message):
     if subprocess.run(['git','diff','--cached','--quiet']).returncode:
         subprocess.run(['git','commit','-m',message],check=True)
         subprocess.run(['git','push','origin','HEAD:main'],check=True)
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
+                print('updated=true',file=out)
 
 def discover():
     board = read(DATA/'launches.json')
@@ -46,10 +49,10 @@ def discover():
         if not page.get('next'):break
         args['before']=page['next']
     if len(known)!=len(board['coins']):
-        board['coins']=sorted(known.values(),key=lambda c:c['slot'],reverse=True)
+        board['coins']=sorted(known.values(),key=lambda c:c['createdAt'],reverse=True)
         save(DATA/'launches.json',board)
         commit('Index finalized SatGlyph Devnet launches')
-    return sorted(known.values(),key=lambda c:c['slot'])
+    return sorted(known.values(),key=lambda c:c['createdAt'])
 
 def initial(coin):
     text='\n'.join(['SatGlyph/paint/v1',coin['mint'],coin['launchTx'],coin['pixels']])

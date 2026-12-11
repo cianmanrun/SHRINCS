@@ -5,6 +5,7 @@ on:
     - cron: '13,43 * * * *'
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: satglyph-signet-painter
   cancel-in-progress: false
@@ -41,6 +42,7 @@ jobs:
           cp signet/sign.rs signet/.runtime/signer/src/bin/satglyph-sign.rs
           cargo build --manifest-path signet/.runtime/signer/Cargo.toml --release --bin satglyph-sign
       - name: Paint finalized Devnet launches and check block proofs
+        id: painter
         env:
           SATGLYPH_SIGNET_SEED: ${{ secrets.SATGLYPH_SIGNET_SEED }}
           SATGLYPH_SIGNER: ${{ github.workspace }}/signet/.runtime/signer/target/release/satglyph-sign
@@ -49,3 +51,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python -u signet/process_launches.py
+      - name: Refresh GitHub Pages after new records
+        if: always() && steps.painter.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
