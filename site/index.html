@@ -359,10 +359,10 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
   <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/assets/logo.png?v=ddb84e9a" alt="" width="30" height="30">SatGlyph</a>
-  <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
+  <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
   <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
 </div></header>
-<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
+<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
 <main id="app"></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-g">
@@ -531,9 +531,25 @@ function render(){
 
 /* ---------------- data ---------------- */
 async function loadCfg(){ state.cfg = await J('/api/config'); }
+async function boardFile(file){
+  const local=location.hostname.endsWith('github.io')?'/SHRINCS/data/':'/data/';
+  for(const prefix of [local,'https://raw.githubusercontent.com/cianmanrun/SHRINCS/main/data/']){
+    try{
+      const res=await fetch(prefix+file+'.json',{signal:AbortSignal.timeout(6000)});
+      if(res.ok)return await res.json();
+    }catch{}
+  }
+  throw Error('Published records unavailable');
+}
 async function loadCoins(more=false,fillBoard=false){
   if(state.loading || (more && !state.next)) return;
   state.loading=true;
+  if(!state.coins)boardFile('launches').then(index=>{
+    if(!state.coins && index.coins?.length){
+      state.coins=index.coins.filter(c=>c.network==='mainnet' && c.origin==='SatGlyph');
+      paintCoins();paintLive();
+    }
+  }).catch(()=>{});
   try{
     const page=await SatGlyph.api('launches',more?{before:state.next}:{});
     const mainnet=page.coins.filter(c=>c.network==='mainnet' && c.origin==='SatGlyph');
@@ -541,7 +557,12 @@ async function loadCoins(more=false,fillBoard=false){
     state.coins=Array.from(new Map(rows.map(c=>[c.launchTx,c])).values());
     state.next=page.next;state.listError='';
     if(more && !fillBoard)state.paginated=true;
-  }catch(e){state.listError='Launch records could not be loaded.';}
+  }catch(e){
+    if(!state.coins){
+      try{state.coins=(await boardFile('launches')).coins.filter(c=>c.network==='mainnet' && c.origin==='SatGlyph');}catch{}
+    }
+    state.listError=state.coins?.length?'Live feed temporarily unavailable.':'Launch records could not be loaded.';
+  }
   finally{state.loading=false;paintCoins();paintLive();}
 }
 /* ---------------- home ---------------- */
@@ -827,12 +848,17 @@ async function exportPlan(){
 /* ---------------- coin page ---------------- */
 async function viewCoin(app,mint){
   app.innerHTML='<section class="pg"><div class="ph">Checking issuance on Solana mainnet…</div></section>';
-  let c={};try{
-    if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
-      const response=await fetch('https://raw.githubusercontent.com/cianmanrun/SHRINCS/main/data/details/'+encodeURIComponent(mint)+'.json');
-      const receipt=response.ok?await response.json():{};
-      if(receipt.mint===mint && receipt.network==='mainnet')c=await SatGlyph.api('coin',{tx:receipt.launchTx});
-    } else c=await SatGlyph.api('coin',{tx:mint});
+  let c={};
+  try{
+    if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint))c=await boardFile('details/'+mint);
+    else{
+      try{c=await SatGlyph.api('coin',{tx:mint});}
+      catch{
+        const index=await boardFile('launches');
+        const found=index.coins.find(coin=>coin.launchTx===mint);
+        if(found)c=await boardFile('details/'+encodeURIComponent(found.mint));
+      }
+    }
   }catch{}
   if(new URLSearchParams(location.search).get('launch')!==mint && path()!=='/coin/'+mint)return;
   if(c.origin!=='SatGlyph' || c.network!=='mainnet' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}

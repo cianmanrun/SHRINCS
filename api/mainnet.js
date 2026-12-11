@@ -5,7 +5,7 @@ const {PUMP_SDK,PUMP_PROGRAM_ID} = require('@pump-fun/pump-sdk');
 const bs58 = require('bs58').default;
 const {PNG} = require('pngjs');
 const base = 'https://satglyph-launch.vercel.app/api/mainnet';
-const rpc = new Connection(process.env.SOLANA_MAINNET_RPC_URL || 'https://api.mainnet-beta.solana.com',{commitment:'confirmed',disableRetryOnRateLimit:true});
+const rpc = new Connection(process.env.SOLANA_MAINNET_RPC_URL?.trim() || 'https://api.mainnet-beta.solana.com',{commitment:'confirmed',disableRetryOnRateLimit:true});
 const memo = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 const chain = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 let verifiedNetwork=false;
@@ -31,9 +31,16 @@ function creation(d,ref){
  return PUMP_SDK.createV2Instruction({mint:mintFor(d).publicKey,user:owner,creator:owner,name:d.name,symbol:d.symbol,uri:base+'?op=meta&record='+ref,mayhemMode:false,holderReward:false});
 }
 function signature(s){requireValue(typeof s==='string' && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(s),'Invalid transaction signature.');return s;}
+const finalizedRecords=new Map();
 async function confirmed(sig){
- const tx=await rpc.getParsedTransaction(signature(sig),{commitment:'finalized',maxSupportedTransactionVersion:0});
+ signature(sig);
+ if(finalizedRecords.has(sig))return finalizedRecords.get(sig);
+ const tx=await rpc.getParsedTransaction(sig,{commitment:'finalized',maxSupportedTransactionVersion:0});
  requireValue(tx && tx.meta && tx.meta.err===null,'Transaction has not finalized successfully.');
+ if(signed(tx,key('mainnet-art-v1').publicKey) || signed(tx,key('mainnet-issue-v1').publicKey)){
+   if(finalizedRecords.size>=128)finalizedRecords.delete(finalizedRecords.keys().next().value);
+   finalizedRecords.set(sig,tx);
+ }
  return tx;
 }
 function signed(tx,pk){return tx.transaction.message.accountKeys.some(k=>k.signer && k.pubkey.equals(pk));}
