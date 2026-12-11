@@ -2,5 +2,5 @@ SatGlyph
 
 start.bat 启动本地预览。/launch 为代币创建页，/docs 为文档。
 通过 node verify.cjs plan.json 验证导出作品的指纹。
-官方 X 与 CA 配置在 data/config.json。已确认的 SatGlyph 发行写入 data/launches.json 和对应详情。
+官方 X 配置在 data/config.json。官方 CA 从独立的 live-ca 分支读取。用已登录且拥有仓库写入权限的 GitHub CLI 运行 python scripts/publish-ca.py <Solana 地址> 即可更新；使用 --clear 可恢复 TBA。地址变更无需重新部署。已确认的 SatGlyph 发行写入 data/launches.json 和对应详情。
 运行 python build_pages.py 生成 GitHub Pages 页面。

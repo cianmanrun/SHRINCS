@@ -19,5 +19,10 @@
       "destination": "/index.html"
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "live-ca": false
+    }
+  }
 }

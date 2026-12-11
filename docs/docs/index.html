@@ -371,9 +371,10 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
     <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
     <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
   </div>
-  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca">CA · TBA</span></div>
+  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca"><span id="ft-ca-empty">CA · TBA</span><button id="ftca" type="button" class="mono" title="Copy official contract address" style="color:inherit;background:none;border:0;padding:0;cursor:copy;overflow-wrap:anywhere" hidden></button></span></div>
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
+<script src="/SHRINCS/assets/live-ca.js"></script>
 <script src="/SHRINCS/assets/wallet.js?v=mainnet-1"></script>
 <script src="/SHRINCS/assets/issuance.js?v=launch-3"></script>
 
@@ -924,11 +925,6 @@ function reveal(){
 if (fine) document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.cc'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
 
 /* ---------------- boot ---------------- */
-function setCa(ca){
-  const h = $('#hca'); h.dataset.ca = ca || '';
-  $('#hca-f').textContent = ca || 'TBA'; $('#hca-s').textContent = ca ? short(ca) : 'TBA';
-  if (ca){ $('#ft-ca').innerHTML = `<span class="mono" style="cursor:copy" id="ftca">CA ${esc(ca)}</span>`; $('#ftca').addEventListener('click', () => copy(ca, 'Contract address copied')); }
-}
 (async () => {
   if (!calm()) document.documentElement.classList.add('motion');
   const hca = $('#hca'); hca.addEventListener('click', () => { if (!hca.dataset.ca) return toast('The CA is posted here at launch'); copy(hca.dataset.ca, 'Contract address copied'); hca.classList.add('ok'); setTimeout(() => hca.classList.remove('ok'), 1400); });
@@ -938,7 +934,7 @@ function setCa(ca){
   const anchor=document.getElementById(location.hash.slice(1));if(anchor){if(anchor.tagName==='DETAILS')anchor.open=true;anchor.scrollIntoView();}
   await cfg;
   const b = (state.cfg || {}).brand || {};
-  setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
+  if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
   const poll = (state.cfg || {}).poll || {};
   setInterval(() => { if (!document.hidden && path() === '/' && !location.search && !state.paginated) loadCoins(); }, 60000);
 })();
