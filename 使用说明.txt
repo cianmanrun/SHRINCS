@@ -1,12 +1,10 @@
-﻿SHRINCS 本地前端
-来源：https://useshrincs.fun/
+SatGlyph 第一版
 
-启动
-将整个压缩包解压到同一个文件夹，双击 start.bat。启动器使用 Python 3，仅需标准库，无需安装项目依赖。默认地址为 http://127.0.0.1:8724/ 。关闭服务窗口即可停止。若该端口已占用，可在项目目录运行 python serve.py --port 8725 --open。
+运行 start.bat，在本机打开首页。/launch 是像素工作室，/docs 是协议说明，/coin/<mint> 是项目详情。
+工作室在浏览器内生成 21 × 21 像素计划和 SHA-256 指纹。导出文件不会在网络上发行资产。
+区块 811 演示使用 SHRINCSnet 浏览器的历史交易记录。下载仓库后运行 node verify.cjs 可离线核对费用颜色和行内连接。
 
-内容
-/ 是首页，/launch 是创建页面，/docs 是文档，/coin/<mint> 是项目详情。snapshot.json 列出了采集时点和全部页面路径。站点图片、教程插图、字体、区块绘图脚本及公开项目数据均随包提供。服务支持从任意页面直接进入或刷新。
-
-本地数据
-data 目录包含采集时的公开配置、统计、项目列表、各项目详情、图片和元数据。界面使用原站前端，行情和区块状态读取快照。区块浏览器、社交媒体、交易平台链接仍指向各自的网站。钱包身份验证、签名交易的提交及后台区块绘制需要原站服务；本地启动器仅提供只读数据，写入请求不会转发。
-
+site 是页面源文件，data/config.json 的 brand.ca 和 brand.x 为官方信息。留空时显示 TBA。
+data/launches.json 收录已核实的 SatGlyph 发行记录，origin 为 SatGlyph，并需 launchTx 和匹配的详情文件。
+data/coins.json 和原有详情保留 SHRINCS 历史数据。历史数据采集时间和路由清单见 snapshot.json。
+修改后运行 python build_pages.py 生成用于 GitHub Pages 的 docs 目录。

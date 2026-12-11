@@ -27,7 +27,7 @@ class LocalSite(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlsplit(self.path)
         path=unquote(u.path).rstrip('/') or '/'
-        if path in ('/api/config','/api/coins','/api/stats'):
+        if path in ('/api/config','/api/coins','/api/stats','/api/launches'):
             return self.file(DATA/(path.split('/')[-1]+'.json'))
         if path=='/api/coin':
             mint=parse_qs(u.query).get('mint',[''])[0]

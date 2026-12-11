@@ -43,7 +43,7 @@ start = html.index("const J = async")
 end = html.index("\n", start)
 html = html[:start] + """const J = async (u, o) => {
   const api = new URL(u, location.origin);
-  const files = {'/api/config':'config', '/api/coins':'coins', '/api/stats':'stats'};
+  const files = {'/api/launches':'launches', '/api/config':'config', '/api/coins':'coins', '/api/stats':'stats'};
   let file = files[api.pathname];
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'This archive is read-only.'};
@@ -53,12 +53,12 @@ html = html[:start] + """const J = async (u, o) => {
     return {...await response.json(), status:response.status};
   } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
 };""" + html[end:]
-for name in ("signIn", "restore", "runLaunch"):
-    start = html.index(f"async function {name}(")
-    end = html.index("\n}", start) + 2
-    body = "" if name == "restore" else "toast('This archive is read-only.');"
-    html = html[:start] + f"async function {name}(){{{body}}}" + html[end:]
 routes = json.loads((ROOT / "snapshot.json").read_text("utf8"))["pages"]
+for record in json.loads((DATA / 'launches.json').read_text('utf8'))['coins']:
+    detail = DATA / 'details' / (record['mint'] + '.json')
+    if record.get('origin') != 'SatGlyph' or not record.get('launchTx') or not detail.exists() or json.loads(detail.read_text('utf8')).get('origin') != 'SatGlyph':
+        raise ValueError('A launch requires attributed detail and a confirmation transaction.')
+    routes.append('/coin/' + record['mint'])
 for route in routes:
     page = OUT / route.strip("/") / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
