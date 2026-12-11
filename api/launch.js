@@ -41,13 +41,13 @@ function memoString(tx,prefix){
  const i=tx.transaction.message.instructions.find(i=>i.programId.equals(memo) && typeof i.parsed==='string' && i.parsed.startsWith(prefix));
  requireValue(i,'Missing SatGlyph record.');return i.parsed.slice(prefix.length);
 }
-async function readDraft(sig){
- const tx=await confirmed(sig);
+function decodeDraft(tx){
  requireValue(signed(tx,key('devnet-art-v1').publicKey),'Unrecognized artwork record.');
  const d=validate(JSON.parse(inflateRawSync(Buffer.from(memoString(tx,'SG1:'),'base64url'),{maxOutputLength:2048})));
  requireValue(tx.transaction.message.accountKeys[0].pubkey.equals(new PublicKey(d.owner)),'Creator mismatch.');
  return d;
 }
+async function readDraft(sig){return decodeDraft(await confirmed(sig));}
 async function prepare(body){
  const issuing=body.stage==='issue';
  requireValue(issuing || body.stage==='art','Unknown stage.');
@@ -85,11 +85,12 @@ async function prepare(body){
 async function issueRecord(sig){
  const tx=await confirmed(sig);
  requireValue(signed(tx,key('devnet-issue-v1').publicKey),'Unrecognized issuance.');
- const ref=memoString(tx,'SGI1:'),d=await readDraft(ref),mint=mintFor(d).publicKey;
+ const ref=memoString(tx,'SGI1:');
+ const art=await confirmed(ref), d=decodeDraft(art), mint=mintFor(d).publicKey;
  const ix=tx.transaction.message.instructions.find(i=>i.programId.equals(PUMP_PROGRAM_ID) && i.accounts?.[0]?.equals(mint));
  const expected=await creation(d,ref);
  requireValue(ix && ix.data===bs58.encode(expected.data) && ix.accounts.length===expected.keys.length && expected.keys.every((k,i)=>ix.accounts[i].equals(k.pubkey)) && signed(tx,mint) && tx.transaction.message.accountKeys[0].pubkey.toBase58()===d.owner,'Invalid pump.fun issuance.');
- return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:base+'?op=image&record='+ref,launchTx:sig,record:ref,createdAt:tx.blockTime};
+ return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:base+'?op=image&record='+ref,launchTx:sig,record:ref,createdAt:tx.blockTime,network:'devnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:false};
 }
 function png(pixels){
  const size=525,im=new PNG({width:size,height:size});

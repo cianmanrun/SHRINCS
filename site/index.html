@@ -351,6 +351,8 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 }
 [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="/assets/desk.css">
+<link rel="stylesheet" href="/assets/coin-view.css">
+<script src="/assets/coin-view.js"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -604,7 +606,7 @@ function paintCoins(){
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
   if(!rows.length){el.innerHTML=state.coins.length || state.next ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
-  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" href="?launch=${encodeURIComponent(c.launchTx)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
+  el.innerHTML='<div class="grid">'+rows.map(c=>SatGlyphCoin.card(c,'?launch='+encodeURIComponent(c.launchTx))).join('')+'</div>';
 }
 function paintLive(){
   const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>'+(state.next?'Confirmed launches loaded':'Confirmed SatGlyph launches')+'</span></div>';
@@ -775,7 +777,7 @@ async function viewCoin(app,mint){
   let c={};try{c=await SatGlyph.api('coin',{tx:mint});}catch{}
   if(new URLSearchParams(location.search).get('launch')!==mint && path()!=='/coin/'+mint)return;
   if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
-  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance</h3><p>${esc(c.description)}</p><a class="bt" href="https://explorer.solana.com/tx/${encodeURIComponent(c.launchTx)}?cluster=devnet">Issuance transaction</a> <a class="bt ol" href="https://explorer.solana.com/tx/${encodeURIComponent(c.record)}?cluster=devnet">Artwork transaction</a> <a class="bt ol" href="https://explorer.solana.com/address/${encodeURIComponent(c.mint)}?cluster=devnet">View devnet mint</a></div></div></section>`;
+  SatGlyphCoin.detail(app,c,copy);
 }
 /* ---------------- docs ---------------- */
 function viewDocs(app){
