@@ -1,49 +1,7 @@
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/42aaaf7a68ce5eb5.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/assets/fonts/ba08b16a00221416.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/assets/fonts/722ff42d0080d150.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/assets/fonts/3ff89d14ef3d3641.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'Inter Tight';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url(/assets/fonts/b2dd8b5211efd1e8.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(/assets/fonts/6d83b1a12212ea9e.ttf) format('truetype');
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(/assets/fonts/655ecee898b68ff3.ttf) format('truetype');
-}
+@font-face {font-family:'Tinos';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/tinos-latin-400-normal.woff2') format('woff2');}
+@font-face {font-family:'Tinos';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/tinos-latin-700-normal.woff2') format('woff2');}
+@font-face {font-family:'Tinos';font-style:italic;font-weight:400;font-display:swap;src:url('fonts/tinos-latin-400-italic.woff2') format('woff2');}
+@font-face {font-family:'Arimo';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/arimo-latin-400-normal.woff2') format('woff2');}
+@font-face {font-family:'Arimo';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/arimo-latin-700-normal.woff2') format('woff2');}
+@font-face {font-family:'Cousine';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/cousine-latin-400-normal.woff2') format('woff2');}
+@font-face {font-family:'Cousine';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/cousine-latin-700-normal.woff2') format('woff2');}
