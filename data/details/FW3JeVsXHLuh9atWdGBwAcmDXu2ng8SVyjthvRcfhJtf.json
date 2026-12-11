@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Quantum Dope",
+ "symbol": "QOPE",
+ "description": "",
+ "x": "https://x.com/zigfriedwizard/status/2130869377205465153",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 2.2,
+ "art": "ddbbfb00bd00000b30000b00bffddb9900000300000000bddd05970099333313300000077bddbdb1111103111335bdbbbbdf31111dd000039bbb00gd7b55750000035dggd97fg1d95550035775fggdbbddd95555335dff9dfd7779bb9330033bb9bbbddb977775000000b759bdddbbbbb000000009999dggfdb9bf053333555b99dgggfddfg511111007b99ddfffddff000000009b9bdbddbbbbb000000007997b9bb999b90000000007779bb9757bb0000000009709df9009df0000000009537gg0009df0000003353315gg0335bb0000000000335fb913300000000",
+ "user": "DZPmSo91QadErckyuzijF2x1jAgi4nYLvuhxHJ3Tn1az",
+ "mint": "FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "coin_page": "/coin/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "metadata_uri": "/api/meta/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "image": "/api/img/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "created_at": 1796873834,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457658959,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "Hr1FmN9WTAsWXZH9VNvHYzP1cnFrt39WkTnPJzJvVKsV",
+  "amm": "FDUB5S96niVSXLVjy8LFjvPR2SW1MxxfwYKngPecbvNA",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "Gaz1eugETqpnQbc1DtWJfnr8NGJfYCV68FZACE7PdQem",
+ "sigs": [
+  "22P9UA4ucc3cSKH62VHDR8xy3SPYziUHaQZgq9ANTKk7eKLa2w37FQVaRewXxj9fcPxKqAQnNVHAC2aoFh5zX1w5",
+  "5cwTqkGmr1TCchbn2Bse1qk6w5pxvNK7G2ycwtk9J5DwMuHyvJch6K3zz4vgUaCrUrCscvoS5PLLavxUjwmHqWx4"
+ ],
+ "deployer": "DZPmSo91QadErckyuzijF2x1jAgi4nYLvuhxHJ3Tn1az",
+ "confirmed_at": 1796873847,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "HgkpA6Yo5AebQKxTgLZJqpKbxEc3E9Awyto24kyjMMSA",
+  "onchain_creator": "Gaz1eugETqpnQbc1DtWJfnr8NGJfYCV68FZACE7PdQem"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "trade_url": "https://pump.fun/coin/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "solscan": "https://solscan.io/token/FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1zfs5hxey7ry7k8qsh2qjd85h84zkhamv7kvmsq662dzrakc558ctsp08d22",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 35125985,
+  "place": 42
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "FW3JeVsXHLuh9atWdGBwAcmDXu2ng8SVyjthvRcfhJtf",
+  "symbol": "QOPE",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

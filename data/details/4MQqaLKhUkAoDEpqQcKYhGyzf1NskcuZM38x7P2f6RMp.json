@@ -1,0 +1,111 @@
+{
+ "venue": "pump",
+ "name": "Satoshi's Cat",
+ "symbol": "SCAT",
+ "description": "",
+ "x": "https://x.com/heisenberg83/status/2130875751855501539",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 3.0,
+ "art": "0000000000000000000000000000000000000000000001000000500000000000005711337d000000000000059bbddgd000000000000005bbddfb00000000000005713735d00000000000005b977ddd0000000000000379bdffg9b00000000000005dfgigbfdg90000000005fffiiidggif9000000005ddfgigbffgfd7000000019bbfdg9ddgdd70000000019bdgd7bbgbb7100000003bfgiidgiigfd7000000019bdgfbfgifdb70000000779bdfbdfgfd90000000153153b7bbfb95000000000000005779100000000000000000000000000000000000000000000000",
+ "user": "B4tp4tfJU9kWBdYdMmW6yAxgHfYNPjfchaT4abCpkyJZ",
+ "mint": "4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "coin_page": "/coin/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "metadata_uri": "/api/meta/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "image": "/api/img/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "created_at": 1796875365,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457666086,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "3KgFFX9UTnN1S6pgvqqNNsoj5XFj3ZRFfithEygZdeDU",
+  "amm": "F5Li6HxZXjXL5vnbJMM3Hu2tmoEDFQFW7J3E991Qp8fm",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "8a2XY2Ljk6mKQzWcC4fgfAgt1wkrSPfQCkihxUka5ihZ",
+ "sigs": [
+  "4ySju7oBioXaGnsiV61hSn8fXYBFznK7ujHezi4n63eeQyXXNyB3auSUeVZNL6bybnBsqkT3NejrEvwxsxdhKGdr",
+  "3X26psZcYwkHw1qTrjcmyKgLvTW2pMKsJWsfS1fYMHKzfxB42UxHA7hHQupGyN7mGQQvg5eGDBmwh9J8xhQHcDcR"
+ ],
+ "deployer": "B4tp4tfJU9kWBdYdMmW6yAxgHfYNPjfchaT4abCpkyJZ",
+ "confirmed_at": 1796875373,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "BBtoShZ3cWkiq3XUd14F7BotdUsURg52hrxsxRW9qBZ6",
+  "onchain_creator": "8a2XY2Ljk6mKQzWcC4fgfAgt1wkrSPfQCkihxUka5ihZ"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "trade_url": "https://pump.fun/coin/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "solscan": "https://solscan.io/token/4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "place": 50
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "4MQqaLKhUkAoDEpqQcKYhGyzf1NskcuZM38x7P2f6RMp",
+  "symbol": "SCAT",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Quant cular",
+ "symbol": "Quantcular",
+ "description": "",
+ "x": "https://x.com/wraith97__/status/2130834186583908583?a=h634eAjbjG1teh4ryls&s=20",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 0.2,
+ "art": "ddddddbbbbbbbbbbddddddddddddb0000bbbbdddddddddddb7333370ddddddddddddd031111130dddddddddddb313111113bdddddddddd53375311110dddddddddd53577755315bddddddddb33599775315bddddddddd53797777530dddddddddd05533751550ddddddddddb775575555bddddddddddb997997777bddddddddddd999977770ddddddddddddb9975777bddddddddddddb0775577ddddddddddbbbb0775570dddddddddbbbbb7777750dddddddddbb0b97755557bbddddddb033d97777557030bddd03113d9775755001130bd111110b775777b3111137",
+ "user": "21zRt5XaLMyP4hrbwkGxbbYzA24Phjecc6SpHsCbwsEq",
+ "mint": "3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "coin_page": "/coin/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "metadata_uri": "/api/meta/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "image": "/api/img/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "created_at": 1796865452,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457619943,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "g5msvoejRPdEe46VBtNymf9jE4XNN4iPcGNDFwUbUX2",
+  "amm": "EXCxZRwVXi6DjcQtnfyJUeQAGLDqix1hV7pqhpEvY3kJ",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "C5SedgnZFsY56toypV3NzssbJt7pqyrXrihrMZmFYNwF",
+ "sigs": [
+  "3V2BGmTYBefWwoqCxE1ybZC8PQos5nj8uZLwyXAJLriyupG1iB9MYZNXDdrYRgMMJY67neU8HF8YQ7BC6To61SVR",
+  "maLSddAHfxVtzexxNzcs8St9utHWPbgsHMfFEepw99rGiexJ6QHMiDxPgs1pqkCta2VzVmJo8PRLrGm4vr2RoV4"
+ ],
+ "deployer": "21zRt5XaLMyP4hrbwkGxbbYzA24Phjecc6SpHsCbwsEq",
+ "confirmed_at": 1796865464,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "4quzSa1KzQbUFtCm379Zo7Zpzyk3rX28FLgcjpWuCzhv",
+  "onchain_creator": "C5SedgnZFsY56toypV3NzssbJt7pqyrXrihrMZmFYNwF"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "trade_url": "https://pump.fun/coin/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "solscan": "https://solscan.io/token/3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 532,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1z2qp7ccju85fstctjd4nez5skslsmjyf9udpsh96l7gf0xnljl6vqnudvrz",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 35125985,
+  "place": 28
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "3Ndm6o9rzpXiibTCJgf7NTNVgA3d53ZTaJXno3f5DHxd",
+  "symbol": "Quantcular",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

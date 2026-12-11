@@ -1,0 +1,111 @@
+{
+ "venue": "pump",
+ "name": "Quantum Cate",
+ "symbol": "QATE",
+ "description": "",
+ "x": "https://x.com/sk1lost/status/2130879877297664373",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 1.5,
+ "art": "0000000777777900000000000097997979979100000000597775757779500000003975bb9b9bb55750000059799igggfgi7d79500039577dgfdfdfgdb5593005b7bifgb5759ifi95b505997iigb51135bgib59955977gib31177755ib57953731gg533197571gf77755779gi777135793ig77953757fg35113bbd5gf57755975gi515b99bbbig57953775gg919b7bdfbgf377505b7fif7b7bddffid395005b79igifbddgigi93b50003979figfgfgifi993000000971bfffddbdgg100000003b139bddffbif10000000031799b9bb3750000000000035353550000000",
+ "user": "AArcBKRBwfcuCWHRWecLWemgTyqkUtJGLYz6B7Q9vq1J",
+ "mint": "FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "coin_page": "/coin/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "metadata_uri": "/api/meta/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "image": "/api/img/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "created_at": 1796876355,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457670691,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "CD6rsg6XczwjnLNgqaM8KcLTM2MD9NLUiqWmb8Dc7MXw",
+  "amm": "4jaat2aPhkaGjQD1S5j6WNKKSrispT2zcXocx2PvaUw5",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "HfbJWonusv9wXMBAgzuJNAi2KAqUD29hp9EfXnBAzLPn",
+ "sigs": [
+  "hdHKdxgDD2ptL5kuXkbjD4NGdqvZtWPTAEWU6A2kJAWShW396TEiWmw2PUSs8RntWkzbxwBjtN1gkXpg9Xb7dp8",
+  "5K6LBh6avJPXfJ9PfE4fmdcAd1VxuFQrxgagPRCdDTuPikhLCDDaS7CqKFWUVin4WYcEvz2i4nycnMy6Uxv5mQB5"
+ ],
+ "deployer": "AArcBKRBwfcuCWHRWecLWemgTyqkUtJGLYz6B7Q9vq1J",
+ "confirmed_at": 1796876366,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "HfVFGaHpD4Lmeb7UYiXqasULunHNzTFyZsPMjoK7kB5j",
+  "onchain_creator": "HfbJWonusv9wXMBAgzuJNAi2KAqUD29hp9EfXnBAzLPn"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "trade_url": "https://pump.fun/coin/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "solscan": "https://solscan.io/token/FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 1898,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "place": 59
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "FacPYvVqJeqPXvRnaSHshKwJ6sLciZhinZZGWXeA1t3b",
+  "symbol": "QATE",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

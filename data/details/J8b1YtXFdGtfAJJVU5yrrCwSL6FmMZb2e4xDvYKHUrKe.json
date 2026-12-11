@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Bitcoiner",
+ "symbol": "BITCOINER",
+ "description": "",
+ "x": "",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 1.0,
+ "art": "111111111111111111111111111111111111111111111111111131111311111333111111gid111111111333111111iii1111111113333331110ig111111111977777537ii73311113137555575diigfd311111113335555fifffd333111113330755ggffdd73333111333d957gdfggf93333311533fb55fffgifb5533333133f9550ifigf07755333113b759bfgffgfdb97753111b5bffffffffffd707511195dddd99bb99b977751119333335577999999991119313335555799b0000113b311333355579bdddd0dgg0731333335579bdffiiiiigf05333335579bfi",
+ "user": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "mint": "J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "coin_page": "/coin/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "metadata_uri": "/api/meta/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "image": "/api/img/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "created_at": 1796864828,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457617055,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "9PxV46AabbBkoBsQoBmCSinnJTAd3dydTGJAXf17hno",
+  "amm": "B9W2Kv4h4YFkGe9STQc2cx4RKC6To2ufg5pF7gyxTf6B",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "HKezVes881xHKfDLMCMZcbYMhXd1yjD35KdyTXNd6d7Z",
+ "sigs": [
+  "5z2UZkwGfA4Z9mLhWXXf6RRi11NVn27fgPnQb6uoiBvJgrrkjdyAd4kSCwC8ncW2krC9yZ4EDq5A38ov55H7YDcs",
+  "3gajZNPKpq5RmBM4tq4DzQYziP3PtYqxxb7HtuGuX4TLiJhZD39h3P71aNQ9MZVbH8sHB2Vys9qMDUgdRrLrdQTY"
+ ],
+ "deployer": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "confirmed_at": 1796864837,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "D3XeKHuTzVyPEESzcGYtF5Vh4z8Q5x3WY2Qnh5ijFStc",
+  "onchain_creator": "HKezVes881xHKfDLMCMZcbYMhXd1yjD35KdyTXNd6d7Z"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "trade_url": "https://pump.fun/coin/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "solscan": "https://solscan.io/token/J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1zm4rn46cwmkyfpz7upl6ty0kcyakclw4k2ewmhyj63h7tv5vt0qhqgfkxpk",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 42043267,
+  "place": 5
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "J8b1YtXFdGtfAJJVU5yrrCwSL6FmMZb2e4xDvYKHUrKe",
+  "symbol": "BITCOINER",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

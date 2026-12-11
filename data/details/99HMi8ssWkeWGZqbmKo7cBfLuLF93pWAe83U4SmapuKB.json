@@ -1,0 +1,110 @@
+{
+ "venue": "pump",
+ "name": "SHRINCS",
+ "symbol": "SHRINCS",
+ "description": "Shrunken Sphinx. The mascot of SHRINCS",
+ "x": "https://x.com/n1ckler/status/2092740384938226107?a=SjuLlhkh75d4wFa-PXs&s=20",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 0.01,
+ "art": "000000000000000000000000000000000000000000000000000000000000000000000353500000000000000003779750000000000000007ffd713000000000000017dfbd55000000000000057bdbd55513530000000079ffg93757bd5100000007979759935f77500000000b9fb9d17ddg750000000199gb95b77b957500000097dgd9bdddd9fgd000000bfgggfgfbfg9ggf50009df9fddddd9b97dfd3009bdd77dffdd759bfb900011310999973001130000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+ "user": "6FjG6E2qDKktnw1ksL363MSG651FGcqubjbVtWjUtsN4",
+ "mint": "99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "coin_page": "/coin/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "metadata_uri": "/api/meta/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "image": "/api/img/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "created_at": 1796875219,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457665406,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "A1pQEJY3WCg2p7mGthY876DixKdw66f2Wap1fwMbH3X7",
+  "amm": "DA7fyiKwDqJB83SQoJXYtGk5YyEtKjWYzRnq3de9APDF",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "Fz41yWi5bTjRsiKZ8zKGr2jutVgNZskCfa8roP3EY42t",
+ "sigs": [
+  "5mRbeuEJqTW7d12KHuAG68drPiuZxMMLuz1ioM5Gv1DX29sEuFo6JsJPouYqE3P3RuqkaM9PHZasFddyrrn6z4Vi",
+  "34yn3yaA3ve3V5aUSsoyniGQJgyofLvh8EKLFg2EmGjGY35roB5aMai5SFPFEhNUBJs9bGbmchwYMGmm1UnTApLw"
+ ],
+ "deployer": "6FjG6E2qDKktnw1ksL363MSG651FGcqubjbVtWjUtsN4",
+ "confirmed_at": 1796875240,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "J9YpPLoCJ8jAJscHF9MHYJigdD6BCfQAW6nRE731Ywr4",
+  "onchain_creator": "Fz41yWi5bTjRsiKZ8zKGr2jutVgNZskCfa8roP3EY42t"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "trade_url": "https://pump.fun/coin/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "solscan": "https://solscan.io/token/99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "none"
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "99HMi8ssWkeWGZqbmKo7cBfLuLF93pWAe83U4SmapuKB",
+  "symbol": "SHRINCS",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

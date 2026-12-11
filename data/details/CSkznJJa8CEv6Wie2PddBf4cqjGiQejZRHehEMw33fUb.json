@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Orange",
+ "symbol": "ORANGE",
+ "description": "",
+ "x": "",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 1.0,
+ "art": "000000dbb9999bbd000000000db997797799bbd000000db997777777799bd0000d997777555575799b000db9755755555577799d00b977755555355577799dd9755555355311377779bb7533135355555777777997535555355557555557997535575375355533557975533553111135533357975533331111133333357975533333333333333357997533333133133333557b97533351135133333579dd7553353355333333579d0955333331133333357b00d755335557775335790000b755335577533359d00000d9753133113359d0000000db753313357b00000",
+ "user": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "mint": "CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "coin_page": "/coin/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "metadata_uri": "/api/meta/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "image": "/api/img/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "created_at": 1796865010,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457617898,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "3TCiwkXG6Nv17CJWR8CyhGRwTVpPdp71Neoenh17KvgJ",
+  "amm": "BLdiLP93CVspSf4RqGdwLjhFhwriUCusdybQdbbCbQ3F",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "5ePyrBS7xHFFDfMJ1zQx7MQ27Unbsuj9d9jEUMXguKGE",
+ "sigs": [
+  "s49UWq7JaBKHG4VGJsXBbu9dCQtbqrk1vwEYwRvKk7Dzf78dEa3HjXcvdCudEUDZQLG6opn4JmMZazSbthJWwcc",
+  "5ruT4URkUtMaL5pabd3vHz6kX2WHYuqzbTpErmJfrA4ZxuZWKAC1LK2xM3ppyUSYWuM4nhUjBZCYwahqusHCJvpT"
+ ],
+ "deployer": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "confirmed_at": 1796865022,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "E9wDsYjTTwcPZrj7PfGBrC5KjJrtwTTFwDGGt3y6N1Z8",
+  "onchain_creator": "5ePyrBS7xHFFDfMJ1zQx7MQ27Unbsuj9d9jEUMXguKGE"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "trade_url": "https://pump.fun/coin/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "solscan": "https://solscan.io/token/CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 2893,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1zs4jzrnzud87rpmm0e7zk6qpdgr2xazjlqjgsecd2t4cf8lkytm4sa89lh5",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 35125985,
+  "place": 11
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "CSkznJJa8CEv6Wie2PddBf4cqjGiQejZRHehEMw33fUb",
+  "symbol": "ORANGE",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

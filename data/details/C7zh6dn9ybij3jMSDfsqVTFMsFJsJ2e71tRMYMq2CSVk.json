@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Bitcoin Pizza",
+ "symbol": "PIZZA",
+ "description": "",
+ "x": "",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 2.0,
+ "art": "00000000000000000000005555555555755555755005050505053505050505005555557553555555555015350505555550050505007575599555579955755013331077bdgfb77005050133333995iiiiib5575501313155dbii95i75550500533333fgdid9i57575700533131593ggib353535007333333fgf3d0575757015331313big9b13333351055337335d7i93333337005031353375i0353130510555337539ib3333333310503133330f0331313131055335573553333333350053315053533331313131133535355557333333331055501111110101111110",
+ "user": "7D87sXCRaWT9SkGgapfQgeFp6erm3enfdP2ihLX3SkeR",
+ "mint": "C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "coin_page": "/coin/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "metadata_uri": "/api/meta/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "image": "/api/img/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "created_at": 1796865197,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457618762,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "6SVQznmVCQStjGvH3QKPJsH4K8UhA9ZixqCUUkjQCYJr",
+  "amm": "2kDTnhCiRdtFsuV3E3aiAhpQjuAUHBrR8UDCXYyNHuqJ",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "3mYY2FQt9GDy3kdwzWbWMVBqfSAAomRWPShdmp5x7F5N",
+ "sigs": [
+  "4D3Vcsjogne5EpsHm86NmXa31N3wfbwcDHWnFPDQcSegSjS5q2G1XcAWV4Srnp537b3wR9z2usKWn376mwTbnPET",
+  "2biasfLEk6gamTHPgo7tgDjxGu6LN8L4K7QeZWCZJuN9FSeCuTPe55kVwcoBeVAtGfyPWymFzyABR5FotKQBvfwp"
+ ],
+ "deployer": "7D87sXCRaWT9SkGgapfQgeFp6erm3enfdP2ihLX3SkeR",
+ "confirmed_at": 1796865208,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "77gFEAnnWJTCi9rtKqU2LZNRpVwvSY6mishdwSs2YZmn",
+  "onchain_creator": "3mYY2FQt9GDy3kdwzWbWMVBqfSAAomRWPShdmp5x7F5N"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "trade_url": "https://pump.fun/coin/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "solscan": "https://solscan.io/token/C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1zcdmgt0uu8syanzrk96fzjqkg6c53akehsdhvsq5t4n97uf2hp8jsz4z6n5",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 29798478,
+  "place": 19
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "C7zh6dn9ybij3jMSDfsqVTFMsFJsJ2e71tRMYMq2CSVk",
+  "symbol": "PIZZA",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

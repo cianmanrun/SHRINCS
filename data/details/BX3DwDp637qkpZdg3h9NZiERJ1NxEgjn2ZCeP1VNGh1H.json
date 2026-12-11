@@ -1,0 +1,111 @@
+{
+ "venue": "pump",
+ "name": "LOLCAT",
+ "symbol": "LOLCAT",
+ "description": "",
+ "x": "https://x.com/HonestDeveloped/status/2130877552193425748",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 10.0,
+ "art": "0000000003330000000000000000059bb9100000000000000039gffd71000000000000579g7d9d7000000000000dgbd1bd930000000000005ifggffd1000000000007d9fiigf9000000000001fbgbdgib1000000000001b9ff9ff30000000000001bf9ffff300000000000005fbbffd100000000000005giiigd100000000000005iiiiff100000000000007iiiiff91000000000001diiiigfd3000000000003fiiiiiff3000000000001diiiiigd30000000000007igdfigb1000000000005fi7039ig300000000000dfb1001fg7000000000000300000353000000",
+ "user": "F1bAc8uaQF54VuWx84DPy95Dsart7DnerRuCdDWZVZ1e",
+ "mint": "BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "coin_page": "/coin/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "metadata_uri": "/api/meta/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "image": "/api/img/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "created_at": 1796875789,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457668059,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "D5ZpF36Ya9cKvW7pYF9dcvs9y989HsjfTUuQXYPUz8ax",
+  "amm": "2qQa61ju4ucsffddnjfLmm9aM2peKeTd2MtbTax2MUgk",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "3RpFUsEWSJCLWmSnAXakDaGx9tzw3owMGMMDrJFdujEv",
+ "sigs": [
+  "5eej2hG5L8xHVrmnKkVjpNiLcxeJoDbcATsZh6TupPP4L2whkJao8jh9p8kRNKSXtvPCXykxR3zrASabEkbb77Cb",
+  "bfCt1HfuSL3tPhfdnuxpa6LKSaDFAcu1ARNbTwHToiMmcnDg6CoERj6GuvQE66Se1wD9dgyXU9fvYaCpG7bbYhf"
+ ],
+ "deployer": "F1bAc8uaQF54VuWx84DPy95Dsart7DnerRuCdDWZVZ1e",
+ "confirmed_at": 1796875802,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "7dDZvCerXp8MRey5hUxKLtrriLkEcd9zug1geevjLFJb",
+  "onchain_creator": "3RpFUsEWSJCLWmSnAXakDaGx9tzw3owMGMMDrJFdujEv"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "trade_url": "https://pump.fun/coin/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "solscan": "https://solscan.io/token/BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 0,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "place": 53
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "BX3DwDp637qkpZdg3h9NZiERJ1NxEgjn2ZCeP1VNGh1H",
+  "symbol": "LOLCAT",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}

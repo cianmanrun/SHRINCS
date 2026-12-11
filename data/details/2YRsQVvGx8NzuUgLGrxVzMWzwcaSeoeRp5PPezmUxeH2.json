@@ -1,0 +1,115 @@
+{
+ "venue": "pump",
+ "name": "Laura Sats",
+ "symbol": "LAURA",
+ "description": "",
+ "x": "",
+ "telegram": "",
+ "website": "",
+ "quote": {
+  "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+  "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "decimals": 8,
+  "via": "control",
+  "symbol": "WBTC",
+  "group": "crypto"
+ },
+ "creator_fee_bps": 100,
+ "route": {
+  "kind": "holders",
+  "platform_pct": 0,
+  "holder_reward": true,
+  "shareholders": [],
+  "treasury_bps": 0
+ },
+ "first_buy_sol": 2.0,
+ "art": "000003775775577505500577775007050050797500599b5007775505007975357b701090000050009b955b9011950000005113b937b5110b07db0007110790590110b7fgid507011570570110b7bfffb97011070570110977dddfd75110955701109bfdggfb57110955901105bfdggf0071159379501157d9dgd00700990079010055dfff00705d900597000999bdd90779750055770bd5f9bb7557500110bggiggbdbb5bggd700119giiigii9bb7iiiiig510bgfiiiigbdd9fiiigib10fd9giii9bddbbiiiifd00f70fiigbbbbb9giid5f07f00fgidbbbbb9fig00f0",
+ "user": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "mint": "2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "coin_page": "/coin/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "metadata_uri": "/api/meta/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "image": "/api/img/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "created_at": 1796865128,
+ "tx_kinds": [
+  "swap",
+  "create+buy"
+ ],
+ "last_valid_block_height": 457618445,
+ "sharing_config": null,
+ "vaults": {
+  "curve": "CRja49TdViQM2iBXFnF7pUuoCgR9zZDRALEQpNiDdS2a",
+  "amm": "FyKDNMzZjzErYHXwC23AwXxxQVjdfCkrhox2g8sS5Q9K",
+  "curve_kind": "token"
+ },
+ "pool": null,
+ "dbc_config": null,
+ "seal_lamports": 0,
+ "holder_rewards": "FH1mDA3BfZoE6LS5KgUxQtueYfQ3Qpm3TdEKaEXAZvwF",
+ "sigs": [
+  "3eAPm1hVwPcPKTLVXu9u2idpjeVfLzoTGtcVQVHiuX4yHzUtBvSdRHBjxdxdr5EZhRtpePH5339pwYwHK3mK13xh",
+  "2Foktp6mdDKEPqzQgeK9fHwxV5KH9sSyPUcLKwtfhFRDS9oKNXbFD3BvnAToLTtqoBTcGL4VwJUuKCkPo59uUZqu"
+ ],
+ "deployer": "9gL7de8WoLXBSWExh3rm7JvMKSfsN6yFqewbRVKNT4ox",
+ "confirmed_at": 1796865138,
+ "verified": true,
+ "verify": {
+  "ok": true,
+  "checks": {
+   "quote_mint": true,
+   "creator_fee_bps": true,
+   "is_holder_reward": true,
+   "creator_is_holder_rewards": true
+  },
+  "bonding_curve": "6DZEeXwEjh7daRMS6Let6fYKora5RsQqa6wT55kWLBi",
+  "onchain_creator": "FH1mDA3BfZoE6LS5KgUxQtueYfQ3Qpm3TdEKaEXAZvwF"
+ },
+ "tags": [
+  "holders",
+  "pair"
+ ],
+ "pump_url": "https://pump.fun/coin/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "trade_url": "https://pump.fun/coin/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "solscan": "https://solscan.io/token/2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+ "market": {
+  "usd_market_cap": null,
+  "complete": null,
+  "image": null,
+  "reply_count": null,
+  "ok": false
+ },
+ "vault_raw": {
+  "curve": 6216,
+  "amm": 0
+ },
+ "ledger": {
+  "credit": {},
+  "spent": {},
+  "held": {}
+ },
+ "paint": {
+  "status": "queued",
+  "fuel": "tb1zxte8vwups38y9fjsyl0fsjk7h064hlaf4w3ssemgwmvadn5k8thsftr5c5",
+  "fuel_sats": 0,
+  "fuel_pending": 0,
+  "fuel_need": 53941838,
+  "place": 17
+ },
+ "rounds": [],
+ "ledger_detail": {
+  "ok": true,
+  "mint": "2YRsQVvGx8NzuUgLGrxVzMWzwcaSeoeRp5PPezmUxeH2",
+  "symbol": "LAURA",
+  "kind": "holders",
+  "quote": {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "decimals": 8,
+   "via": "control",
+   "symbol": "WBTC",
+   "group": "crypto"
+  },
+  "assets": {},
+  "rounds": 0,
+  "next_round": null
+ }
+}
