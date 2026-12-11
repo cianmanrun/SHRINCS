@@ -89,3 +89,7 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
 .ft h5{margin-bottom:12px}
 .ft-b{margin-top:clamp(28px,3vw,40px);padding-top:20px}
 @media(max-width:700px){.ft a{padding-block:7px}}
+#wallet-dialog{margin:auto;padding:24px;max-width:min(380px,92vw);background:var(--card);color:var(--fg);border:1px solid var(--line)}
+#wallet-dialog::backdrop{background:#000a}
+#wallet-dialog p{margin:12px 0;color:var(--mute);overflow-wrap:anywhere}
+.wallet-options{display:grid;gap:8px}.wallet-close{margin-top:14px}

@@ -356,19 +356,21 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <header class="hd" id="hd"><div class="wrap hd-in">
   <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/SHRINCS/assets/logo.png?v=ddb84e9a" alt="" width="30" height="30">SatGlyph</a>
   <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
-  <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button">Open studio</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
+  <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
 </div></header>
-<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Open studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
+<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
 <main id="app"></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-g">
     <div><h5>SatGlyph</h5><p>A studio for compiling artwork, inspecting pixels and verifying SatGlyph plans.</p></div>
-    <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Open studio</a><a data-go="/docs">Docs</a></div>
+    <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/docs">Docs</a></div>
     <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
     <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
   </div>
   <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca">CA · TBA</span></div>
 </div></footer>
+<dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
+<script src="/SHRINCS/assets/wallet.js"></script>
 
 <script>
 (() => {
@@ -547,7 +549,7 @@ function viewHome(app){
     <div class="hero-emblem" role="img" aria-label="SatGlyph"><img src="/SHRINCS/assets/logo.png?v=ddb84e9a" data-texture="/SHRINCS/assets/card.png?v=34661472" alt=""></div>
     <h1 class="h1" data-r style="--d:200">${lines('Draw with transactions.|<span class="g">Verify every pixel.</span>', 300, 120)}</h1>
     <p class="lede" data-r style="--d:650">Turn artwork into a 21 × 21 transaction plan. Compile your glyph or play through the SatGlyph logo plan one pixel at a time.</p>
-    <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Open studio</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
+    <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
     <div class="scrollcue" aria-hidden="true"></div>
   </section>
 
@@ -590,7 +592,7 @@ function viewHome(app){
   </div></section>
 
   <section class="cta"><h2 class="h2" data-r>${lines('Compile it.|<span style="color:var(--btc)">Inspect it.</span>')}</h2><p class="sub" data-r style="--d:150">Download the row plan and fingerprint directly from your browser.</p>
-    <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Open studio</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
+    <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
   let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
   paintCoins(); paintLive(); hero(); stepArt(); demo(); counters();
 }
@@ -600,7 +602,7 @@ function paintCoins(){
   if(!state.coins){el.textContent='Loading launches…'; return;}
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
-  if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Open studio</a></div>';return;}
+  if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
   el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
 }
 function paintLive(){
@@ -702,7 +704,7 @@ function counters(){
 function viewLaunch(app){
   const W = state.wiz;
   app.innerHTML = `<section class="pg"><div class="wrap">
-    <div class="ph"><h1 class="h2" data-r>${lines('Glyph studio.')}</h1><p data-r style="--d:120">Compile a new artwork or attach an existing mint. Export your plan locally. Network issuance is pending.</p></div>
+    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Compile a new artwork or attach an existing mint. Export your plan locally. Network issuance is pending.</p></div>
     <div class="lay">
       <div>
         <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview uses the same fee palette as the plan replay.</p>
@@ -784,7 +786,7 @@ function viewDocs(app){
     </div></div></section>`;
 }
 
-$('#connect').addEventListener('click', () => go('/launch'));
+
 /* ---------------- motion ---------------- */
 let rio = null;
 function reveal(){
