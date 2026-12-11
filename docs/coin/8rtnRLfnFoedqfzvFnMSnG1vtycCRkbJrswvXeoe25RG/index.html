@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SatGlyph · Post-quantum block art</title>
+<meta name="description" content="Create a pump.fun token on Solana mainnet and verify its post-quantum pixel painting on SHRINCSnet.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SatGlyph · Post-quantum block art">
+<meta property="og:description" content="Create a pump.fun token on Solana mainnet and verify its post-quantum pixel painting on SHRINCSnet.">
+<meta property="og:url" content="https://cianmanrun.github.io/SHRINCS/">
+<meta property="og:image" content="/SHRINCS/assets/card.png?v=34661472">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/SHRINCS/assets/card.png?v=34661472">
+<link rel="icon" href="/SHRINCS/assets/favicon.png?v=34661472" type="image/png">
+<link rel="apple-touch-icon" href="/SHRINCS/assets/touch.png?v=34661472">
+<link rel="preload" href="/SHRINCS/assets/touch.png?v=34661472" as="image">
+
+
+<link href="/SHRINCS/assets/fonts.css" rel="stylesheet">
+<script src="/SHRINCS/assets/blockart.js"></script><script src="/SHRINCS/assets/emblem.js"></script>
+<style>
+:root{
+  --bg:#000;--fg:#fff;--mute:#8b8b90;--dim:#55555a;--line:rgba(255,255,255,.09);--card:#0c0c0d;--card2:#131315;
+  --btc:#f7931a;--btc2:#ffb454;--q:#7fe7ff;--paper:#f4f1ea;--ink:#0b0b0b;--inkm:#6b6a66;--blk:#0e1019;
+  --sans:'Inter Tight',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,1,.36,1);--r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;scroll-behavior:auto;scrollbar-color:#3a2a12 #000;scrollbar-width:thin}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:linear-gradient(#5a3a10,#2a1c08);border-radius:10px;border:2px solid #000}
+::-webkit-scrollbar-thumb:hover{background:var(--btc)}
+body{font:400 16px/1.55 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+img,canvas{display:block;max-width:100%}
+::selection{background:var(--btc);color:#000}
+.mono{font-family:var(--mono);letter-spacing:0}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.off{display:none!important}
+
+/* ---------- header ---------- */
+.hd{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s;border-bottom:1px solid transparent}
+.hd.solid{background:rgba(0,0,0,.72);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-color:var(--line)}
+.hd-in{height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.02em;justify-self:start}
+.brand img{width:30px;height:30px;border-radius:8px}
+.nav{display:flex;gap:30px;font-size:14px;font-weight:500;color:#cfcfd3}
+.nav a{position:relative;transition:color .2s}
+.nav a:hover,.nav a.on{color:#fff}
+.nav a.on::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--btc)}
+.hd-r{justify-self:end;display:flex;align-items:center;gap:10px}
+.hca{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font:400 12px var(--mono);color:var(--mute);cursor:copy;transition:color .2s,border-color .2s,background .2s;white-space:nowrap}
+.hca b{font-weight:500;color:var(--btc);letter-spacing:.04em}
+.hca svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3}
+.hca:hover{color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.03)}
+.hca.ok{color:#fff;border-color:var(--btc)}
+.hca .c-s{display:none}
+@media (max-width:1640px){.hca .c-f{display:none}.hca .c-s{display:inline}}
+@media (max-width:600px){.hca{height:36px;padding:0 10px}.hca svg{display:none}}
+@media (max-width:400px){.hca b{display:none}}
+.hx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:border-color .2s,background .2s;flex:none}
+.hx svg{width:15px;height:15px;fill:#fff}
+.hx:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+.menu{display:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center}
+.menu i,.menu i::before{display:block;width:14px;height:1.5px;background:#fff;position:relative}
+.menu i::before{content:'';position:absolute;top:5px}
+.menu i{transform:translateY(-2.5px)}
+.drawer{position:fixed;inset:64px 0 auto;z-index:49;background:rgba(0,0,0,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);padding:10px 20px 24px;display:grid;gap:4px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.35s var(--ease)}
+.drawer.open{transform:none;opacity:1;pointer-events:auto}
+.drawer a{padding:14px 0;font-size:22px;font-weight:600;letter-spacing:-.02em;border-bottom:1px solid var(--line)}
+
+/* ---------- buttons ---------- */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:-.01em;background:#fff;color:#000;transition:transform .35s var(--ease),background .25s,color .25s,box-shadow .25s,opacity .25s;white-space:nowrap;position:relative;overflow:hidden}
+.bt:hover{transform:translateY(-1px)}
+.bt:active{transform:scale(.97)}
+.bt.ol{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.bt.ol:hover{box-shadow:inset 0 0 0 1px #fff}
+.bt.gd{background:var(--btc);color:#000}
+.bt.sm{height:38px;padding:0 17px;font-size:14px}
+.bt.lg{height:56px;padding:0 30px;font-size:16px}
+.bt.fw{width:100%}
+.bt[disabled]{opacity:.45;pointer-events:none}
+.sp{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;display:inline-block;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bt.wl .av{width:18px;height:18px;border-radius:50%;background:conic-gradient(from 90deg,var(--btc),#000,var(--q),var(--btc))}
+.paper .bt{background:#0b0b0b;color:#fff}
+
+/* ---------- reveal ---------- */
+.motion [data-r]{opacity:0;transform:translateY(28px);filter:blur(10px);transition:opacity 1s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
+.motion [data-r].in{opacity:1;transform:none;filter:none}
+.ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.ln>span{display:inline-block}
+.motion .ln>span{transform:translateY(105%);transition:transform 1.2s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
+.motion .in .ln>span,.motion .ln.in>span{transform:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 20px 90px;overflow:hidden;isolation:isolate}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:-2;-webkit-mask-image:radial-gradient(ellipse 65% 60% at 50% 40%,#000 0%,transparent 78%);mask-image:radial-gradient(ellipse 65% 60% at 50% 40%,#000 0%,transparent 78%)}
+.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 40% 30% at 50% 34%,rgba(247,147,26,.16),transparent 70%),linear-gradient(180deg,transparent 60%,#000)}
+.blockw{position:relative;width:clamp(230px,30vw,380px);margin-bottom:clamp(30px,4vw,46px)}
+.blockw canvas{width:100%;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 90px -20px rgba(247,147,26,.35)}
+.blockw .cube{position:absolute;inset:-14px -14px auto auto;width:28px;height:28px;border-top:1px solid rgba(255,255,255,.35);border-right:1px solid rgba(255,255,255,.35)}
+.blockw .cube.b{inset:auto auto -14px -14px;border:0;border-bottom:1px solid rgba(255,255,255,.35);border-left:1px solid rgba(255,255,255,.35)}
+.blabel{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font:500 11.5px var(--mono);color:#77777c}
+.blabel b{color:#e6e6ea;font-weight:500}
+.blabel .qs{color:var(--q)}
+.h1{font-weight:700;font-size:clamp(38px,6.2vw,86px);line-height:.98;letter-spacing:-.045em;max-width:20ch}
+.h1 .g{color:#6f6f74}
+.lede{margin-top:clamp(20px,2.4vw,26px);font-size:clamp(16px,1.6vw,19px);line-height:1.55;color:#a3a3a8;max-width:40rem}
+.acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:clamp(26px,3vw,36px)}
+.scrollcue{position:absolute;bottom:28px;left:50%;width:1px;height:44px;background:linear-gradient(#fff0,#fff6);overflow:hidden}
+.scrollcue::after{content:'';position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--btc);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{to{top:110%}}
+
+/* ---------- sections ---------- */
+.sec{padding:clamp(90px,12vw,160px) 0;position:relative}
+.sh{text-align:center;max-width:46rem;margin:0 auto clamp(44px,6vw,72px)}
+.h2{font-weight:700;font-size:clamp(36px,5.6vw,68px);line-height:1;letter-spacing:-.045em}
+.h2 .g{color:#6f6f74}
+.paper .h2 .g{color:#a5a39d}
+.sub{margin-top:18px;color:var(--mute);font-size:clamp(16px,1.5vw,18px)}
+.paper{background:var(--paper);color:var(--ink)}
+.paper .sub{color:var(--inkm)}
+
+/* ---------- coins ---------- */
+.cbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tabs button{height:34px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute);transition:.25s var(--ease)}
+.tabs button.on{background:#fff;color:#000}
+.find{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);min-width:min(340px,100%);transition:border-color .2s}
+.find:focus-within{border-color:rgba(255,255,255,.3)}
+.find svg{width:16px;height:16px;opacity:.5;flex:none}
+.find input{flex:1;background:none;border:0;outline:0;font-size:14px;min-width:0}
+.find input::placeholder{color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cc{position:relative;border-radius:var(--r);background:var(--card);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px;transition:transform .5s var(--ease),border-color .3s;overflow:hidden;isolation:isolate}
+.cc::before{content:'';position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(247,147,26,.13),transparent 60%)}
+.cc:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.18)}
+.cc:hover::before{opacity:1}
+.cc-img{aspect-ratio:1;border-radius:14px;overflow:hidden;background:#111;position:relative}
+.cc-img>img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease),opacity .5s var(--ease)}
+.cc-img .px{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;transition:opacity .5s var(--ease);background:var(--blk)}
+.cc.painted:hover .cc-img .px{opacity:1}
+.cc-img .tb{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:6px;image-rendering:pixelated;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.6);transition:opacity .4s}
+.cc.painted:hover .cc-img .tb{opacity:0}
+.cc-t{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cc-n{font-weight:600;font-size:17px;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-s{font:500 12px var(--mono);color:var(--mute);margin-top:3px}
+.cc-m{text-align:right;font-weight:600;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.cc-m small{display:block;font:500 11px var(--mono);color:var(--dim);margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;font:500 11.5px var(--mono);letter-spacing:.01em;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip svg{width:12px;height:12px}
+.chip.painted{color:var(--btc);border-color:rgba(247,147,26,.38);background:rgba(247,147,26,.07)}
+.chip.work{color:#e6e6ea;position:relative;overflow:hidden}
+.chip.work::after{content:'';position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--q),transparent);animation:sweep 1.6s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.cc-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line);font:500 11.5px var(--mono);color:var(--dim)}
+.empty{border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),#000);padding:clamp(48px,7vw,90px) 24px;text-align:center}
+.empty h3{font-size:clamp(24px,3vw,34px);font-weight:700;letter-spacing:-.035em}
+.empty p{color:var(--mute);margin:12px auto 26px;max-width:30rem}
+.skel{border-radius:var(--r);background:linear-gradient(90deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%);background-size:300% 100%;animation:sk 1.6s linear infinite;aspect-ratio:.82}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---------- how it works: stacked cards ---------- */
+.stack{max-width:820px;margin:0 auto;display:grid;gap:22px}
+.st{position:sticky;top:calc(96px + var(--i) * 22px);border-radius:28px;background:var(--card);border:1px solid var(--line);padding:clamp(28px,4vw,46px);display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;min-height:250px;box-shadow:0 -30px 60px rgba(0,0,0,.6)}
+.st .n{font:500 13px var(--mono);color:var(--btc)}
+.st h3{margin-top:22px;font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.st p{margin-top:12px;color:var(--mute);max-width:30rem}
+.st .art{width:clamp(110px,15vw,170px);aspect-ratio:1}
+.st .art canvas{width:100%;height:100%;image-rendering:pixelated;border-radius:6px}
+
+/* ---------- inside a block ---------- */
+.demo{max-width:1000px;margin:0 auto;border-radius:30px;background:#0b0b0b;color:#fff;padding:clamp(18px,2.6vw,28px);box-shadow:0 40px 100px -40px rgba(0,0,0,.45)}
+.demo-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:4px 6px 18px;font:500 12px var(--mono);color:#77777c}
+.demo-h b{color:#d8d8dc;font-weight:500}
+.demo-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.txl{border-radius:20px;background:#000;border:1px solid #1d1d20;padding:14px 16px;font:400 12px/1.95 var(--mono);color:#6b6b70;height:clamp(300px,40vw,440px);overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.txl div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;white-space:nowrap}
+.txl i{width:12px;height:12px;border-radius:2px;display:block}
+.txl b{color:#d8d8dc;font-weight:400}
+.txl .bo{color:var(--q)}
+.dblk{border-radius:20px;background:var(--blk);border:1px solid #1d1d20;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dblk canvas{width:100%;aspect-ratio:1;border-radius:4px}
+.dblk .blabel{margin:0}
+
+/* ---------- numbers ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);max-width:1080px;margin:0 auto}
+.nb{text-align:center;padding:10px 18px}
+.nb+.nb{border-left:1px solid rgba(0,0,0,.1)}
+.nb b{display:block;font-size:clamp(46px,6.4vw,84px);font-weight:700;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.nb span{display:block;margin-top:14px;color:var(--inkm);font-size:15px;max-width:15rem;margin-inline:auto}
+.live{display:flex;justify-content:center;gap:clamp(24px,5vw,70px);margin-top:clamp(60px,8vw,96px);padding-top:clamp(36px,5vw,56px);border-top:1px solid rgba(0,0,0,.1);flex-wrap:wrap}
+.live div{text-align:center}
+.live b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.live span{font:500 12px var(--mono);color:var(--inkm);text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- cta + footer ---------- */
+.cta{text-align:center;padding:clamp(110px,14vw,190px) 20px;position:relative;overflow:hidden}
+.cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 40% 50% at 50% 100%,rgba(247,147,26,.18),transparent 70%)}
+.cta>*{position:relative}
+.ft{background:var(--paper);color:var(--ink);padding:70px 0 40px;font-size:14px}
+#app{min-height:100vh}
+body:not(.booted) .ft{visibility:hidden}
+.ft-g{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+.ft h5{font-size:14px;font-weight:600;margin-bottom:14px}
+.ft p{color:var(--inkm);max-width:22rem}
+.ft a{display:block;color:var(--inkm);padding:4px 0;transition:color .2s}
+.ft a:hover{color:var(--ink)}
+.ft-b{margin-top:56px;padding-top:24px;border-top:1px solid rgba(0,0,0,.1);display:flex;justify-content:space-between;gap:20px;color:var(--inkm);font-size:13px;flex-wrap:wrap}
+
+/* ---------- pages ---------- */
+.pg{padding:120px 0 120px;min-height:100vh}
+.ph{text-align:center;max-width:44rem;margin:0 auto clamp(40px,5vw,60px)}
+.ph .h2{font-size:clamp(40px,6vw,72px)}
+.ph p{margin-top:16px;color:var(--mute);font-size:17px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;max-width:1060px;margin:0 auto}
+.box{border-radius:26px;background:var(--card);border:1px solid var(--line);padding:clamp(22px,3vw,32px)}
+.box+.box{margin-top:16px}
+.box h3{font-size:20px;font-weight:700;letter-spacing:-.025em}
+.box>p{color:var(--mute);font-size:14.5px;margin-top:6px}
+.fl{margin-top:18px;display:grid;gap:8px}
+.fl label{font-size:13px;font-weight:500;color:#c9c9ce;display:flex;justify-content:space-between}
+.fl label i{font-style:normal;color:var(--dim);font-weight:400}
+.fi{width:100%;height:50px;border-radius:14px;background:#000;border:1px solid #232326;padding:0 16px;outline:0;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.fi:focus{border-color:rgba(247,147,26,.6);box-shadow:0 0 0 4px rgba(247,147,26,.1)}
+.fi::placeholder{color:#4b4b50}
+textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-height:1.5}
+.fi.mn{font-family:var(--mono);font-size:13.5px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.drop{margin-top:18px;border-radius:18px;border:1px dashed #2c2c30;display:flex;align-items:center;gap:18px;padding:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--btc);background:rgba(247,147,26,.04)}
+.drop .pv{width:84px;height:84px;border-radius:14px;background:#111 center/cover;flex:none;display:grid;place-items:center;color:var(--dim)}
+.drop b{display:block;font-weight:600;font-size:15px}
+.drop span{font-size:13px;color:var(--mute)}
+.side{position:sticky;top:88px;display:grid;gap:16px}
+.prev{border-radius:26px;background:#0b0b0b;border:1px solid var(--line);overflow:hidden}
+.prev-top{display:flex;gap:14px;align-items:center;padding:18px}
+.prev-top .pv{width:60px;height:60px;border-radius:14px;background:#151517 center/cover;flex:none}
+.prev-top b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.prev-top span{font:500 12px var(--mono);color:var(--mute)}
+.prev .pblk{border-top:1px solid var(--line);padding:16px 18px;background:var(--blk)}
+.prev .pblk canvas{width:100%;aspect-ratio:1;border-radius:4px;image-rendering:pixelated}
+.prev .pblk p{font:500 11.5px/1.5 var(--mono);color:#77777c;margin-top:10px}
+.kv{display:grid;margin-top:6px}
+.kv>div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.kv>div:first-child{border-top:0}
+.kv span:first-child{color:var(--mute)}
+.kv span:last-child,.kv a{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv a{color:var(--btc)}
+.log{margin-top:14px;border-radius:16px;background:#000;border:1px solid #1d1d20;padding:14px 16px;font:400 12px/1.7 var(--mono);color:#8d8d92;max-height:220px;overflow:auto}
+.log .ok{color:#7fd59a}.log .er{color:#ff8a80}
+.nt{font-size:13px;color:var(--dim);margin-top:12px;line-height:1.5}
+
+/* coin page */
+.ch{display:flex;gap:clamp(18px,3vw,34px);align-items:center;flex-wrap:wrap;max-width:1060px;margin:0 auto 26px}
+.ch img{width:clamp(96px,12vw,136px);height:clamp(96px,12vw,136px);border-radius:26px;object-fit:cover;background:#111;border:1px solid var(--line)}
+.ch h1{font-size:clamp(36px,5vw,60px);font-weight:700;letter-spacing:-.045em;line-height:1}
+.ch h1 span{font:500 clamp(14px,1.6vw,17px) var(--mono);color:var(--mute);margin-left:12px;letter-spacing:0;vertical-align:middle}
+.ca{margin-top:12px;font:400 12.5px var(--mono);color:var(--mute);cursor:copy;word-break:break-all;transition:color .2s}
+.ca:hover{color:#fff}
+.ch .acts{margin:0 0 0 auto}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-radius:22px;border:1px solid var(--line);background:var(--card);max-width:1060px;margin:0 auto 16px}
+.facts div{padding:18px 22px}
+.facts div+div{border-left:1px solid var(--line)}
+.facts i{display:block;font-style:normal;font:500 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.facts b{display:block;margin-top:8px;font-size:22px;font-weight:700;letter-spacing:-.03em}
+.cg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;max-width:1060px;margin:0 auto}
+.bbox{grid-row:span 2}
+.bview{margin-top:18px;border-radius:18px;background:var(--blk);border:1px solid #1d1d20;padding:14px}
+.bview canvas{width:100%;border-radius:4px}
+.bview .blabel{margin-top:12px}
+.steps{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:14px 1fr auto;gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps .tile{width:12px;height:12px;margin-top:4px;border:1px solid #3a3a40;border-radius:2px}
+.steps .done .tile{background:var(--btc);border-color:var(--btc)}
+.steps .now .tile{background:var(--q);border-color:var(--q);animation:tl 1.4s ease-in-out infinite}
+@keyframes tl{50%{opacity:.35}}
+.steps b{display:block;font-weight:600;font-size:14.5px;color:#8a8a92}
+.steps .done b,.steps .now b{color:#ededf0}
+.steps small{display:block;color:var(--mute);font-size:13px;margin-top:3px;line-height:1.45}
+.steps .later small{display:none}
+.steps time{font:500 11.5px var(--mono);color:var(--mute);white-space:nowrap;margin-top:3px}
+.steps .now time{color:var(--q)}
+.fuel{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center}
+.fuel b{display:block;font-weight:600;font-size:15px;color:#ededf0}
+.fuel span{display:block;color:var(--mute);font-size:13.5px;margin-top:4px;line-height:1.45}
+.fuel code{grid-column:1/-1;font:500 11.5px var(--mono);color:var(--mute);word-break:break-all}
+.fuel.ok{border-color:var(--btc)}
+.tutw{grid-column:1/-1}
+.tutw summary{cursor:pointer;color:var(--btc);font-size:13.5px;font-weight:600;list-style:none}
+.tutw summary::-webkit-details-marker{display:none}
+.tutw[open] summary{margin-bottom:6px}
+.tut{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px}
+.tut img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.tut p{margin:10px 0 0;color:var(--mute);font-size:14px;line-height:1.5}
+.tut p b{display:inline;font-size:inherit;color:#ededf0;font-weight:600}
+.tut p b.n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#ff3b30;color:#fff;font-size:12.5px}
+.tut .tdone p{margin-top:0}
+.fuel.ok b{color:var(--btc)}
+@media (max-width:640px){.fuel{grid-template-columns:1fr}}
+.wait{margin-top:20px;height:3px;border-radius:3px;background:#1a1a1c;overflow:hidden;position:relative}
+.wait::after{content:'';position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,var(--q),transparent);animation:wt 1.8s var(--ease) infinite}
+@keyframes wt{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+
+/* docs */
+.faq{max-width:760px;margin:0 auto}
+.faq details{border-top:1px solid var(--line);padding:6px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;font-size:clamp(18px,2vw,21px);font-weight:600;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-weight:400;font-size:26px;color:var(--mute);transition:transform .4s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details>div{color:#a3a3a8;padding:0 0 22px;max-width:44rem}
+.faq details>div p+p{margin-top:12px}
+.faq code{font:400 .86em var(--mono);color:var(--btc);word-break:break-all}
+.faq a{color:var(--btc)}
+
+.toast{position:fixed;left:50%;bottom:28px;z-index:80;transform:translateX(-50%);background:#fff;color:#000;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:500;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:toast .5s var(--ease)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,12px)}}
+
+@media (max-width:960px){
+  .nav{display:none}.menu{display:flex}
+  .hd-in{grid-template-columns:1fr auto}
+  .lay,.cg{grid-template-columns:minmax(0,1fr)}
+  .side{position:static}
+  .demo-b{grid-template-columns:minmax(0,1fr)}
+  .txl{height:240px}
+  #block .dblk{grid-row:1}
+  .nums{grid-template-columns:1fr 1fr;row-gap:50px}.nb:nth-child(3){border-left:0}
+  .facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}
+  .ft-g{grid-template-columns:1fr 1fr}
+  .ch .acts{margin:0}
+}
+@media (max-width:600px){
+  .hd-r .bt{height:36px;padding:0 14px;font-size:13px}.hd-r .bt.ol.wl{display:none}
+  .st{grid-template-columns:1fr}.st .art{display:none}
+  .r2{grid-template-columns:1fr}
+  .ft-g{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .cc{padding:10px;gap:10px}.cc-t{flex-direction:column}.cc-m{text-align:left}.cc-f{display:none}
+  .cc-img .tb{width:34px;height:34px;right:6px;bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+[hidden]{display:none!important}</style>
+<link rel="stylesheet" href="/SHRINCS/assets/desk.css">
+<link rel="stylesheet" href="/SHRINCS/assets/coin-view.css?v=pixel-grid-2">
+<script src="/SHRINCS/assets/signet-proof.js?v=1"></script>
+<script src="/SHRINCS/assets/coin-view.js?v=mainnet-1"></script>
+</head>
+<body>
+<header class="hd" id="hd"><div class="wrap hd-in">
+  <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/SHRINCS/assets/logo.png?v=ddb84e9a" alt="" width="30" height="30">SatGlyph</a>
+  <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
+  <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
+</div></header>
+<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
+<main id="app"></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-g">
+    <div><h5>SatGlyph</h5><p>Token issuance on Solana. Verifiable pixel artwork on SHRINCSnet.</p></div>
+    <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/docs">Docs</a></div>
+    <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
+    <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
+  </div>
+  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca">CA · TBA</span></div>
+</div></footer>
+<dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
+<script src="/SHRINCS/assets/wallet.js?v=mainnet-1"></script>
+<script src="/SHRINCS/assets/issuance.js?v=mainnet-1"></script>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = a => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
+const J = async (u, o) => {
+  const api = new URL(u, location.origin);
+  const files = {'/api/launches':'launches', '/api/config':'config'};
+  let file = files[api.pathname];
+  if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
+  if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
+  try {
+    const version = file === 'launches' ? '?v=f4ced253eb4c' : '';
+    const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
+    if (!response.ok) return {status:response.status};
+    return {...await response.json(), status:response.status};
+  } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
+};
+const post = (u, body, auth) => J(u, {method: 'POST', headers: {'Content-Type': 'application/json', ...(auth ? {'Authorization': 'Bearer ' + auth} : {})}, body: JSON.stringify(body)});
+const toast = m => { $$('.toast').forEach(n => n.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+const usd = v => v == null ? '–' : v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v/1e3).toFixed(1) + 'K' : '$' + Number(v).toFixed(0);
+const num = v => v == null ? '–' : Number(v).toLocaleString('en-US');
+const ago = ts => { if (!ts) return ''; const s = Math.max(1, Math.floor(Date.now()/1000 - ts)); return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s/60) + 'm ago' : s < 86400 ? Math.floor(s/3600) + 'h ago' : Math.floor(s/86400) + 'd ago'; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const readUrl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('the image could not be read')); i.src = src; });
+/* the coin's image prepared for the studio: at most 512 px, WebP (JPEG where the browser cannot write WebP). A small GIF stays as it is. */
+async function coinImage(f){
+  const src = await readUrl(f);
+  if (f.type === 'image/gif' && f.size <= 600_000) return src;
+  const im = await loadImg(src);
+  const k = Math.min(1, 512 / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+  for (const q of [.92, .85, .75, .6]){ let u = c.toDataURL('image/webp', q); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', q); if (u.length * .75 <= 600_000) return u; }
+  throw new Error('the image is too large even after shrinking');
+}
+const copy = (t, m) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(m), () => toast(t));
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const lines = (t, d = 0, step = 90) => t.split('|').map((l, i) => `<span class="ln" style="--d:${d + i * step}"><span>${l}</span></span>`).join('');
+
+/* ---------------- block art ---------------- */
+const BA = window.BlockArt;
+const COLORS = BA.FEE_COLORS.map(c => '#' + c);
+const N = 21, G = 86, BG = '#0e1019';
+/* the explorer's fee rate for each level we paint with (engine/painter.py PALETTE) */
+const RATE = {0: .6, 1: 1.5, 2: 2.5, 3: 3.5, 4: 4.5, 5: 5.5, 6: 7, 7: 9, 8: 11, 9: 13.5, 10: 17.5, 11: 25, 12: 35, 13: 45, 14: 55, 15: 65, 16: 75, 17: 85, 18: 95};
+const RAMP = [1, 3, 5, 7, 9, 11, 13, 15, 16, 18];
+const artLevels = art => Array.from(art, ch => parseInt(ch, 36) || 0);   // 441 levels, top row first
+/* 21x21 picture -> levels, the way the paint desk does it: the corner colour is the background (level 0),
+   everything else follows its brightness along the ramp */
+function quantize(img, steps = RAMP.length){
+  const ramp = RAMP.slice(0, Math.max(2, Math.min(steps, RAMP.length)));
+  const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', {willReadFrequently: true});
+  const s = Math.min(img.width, img.height); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data, px = [];
+  for (let i = 0; i < N * N; i++) px.push([d[i*4], d[i*4+1], d[i*4+2], d[i*4+3]]);
+  const cn = [0, N - 1, N * (N - 1), N * N - 1].map(i => px[i]), bg = cn.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4, a[2] + p[2] / 4], [0, 0, 0]);
+  const isBg = p => p[3] < 128 || Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) < 38;
+  const lum = p => .299 * p[0] + .587 * p[1] + .114 * p[2];
+  const fg = px.filter(p => !isBg(p)).map(lum).sort((a, b) => a - b);
+  if (!fg.length) return px.map(() => 0);
+  const lo = fg[Math.floor(fg.length * .03)], hi = fg[Math.floor(fg.length * .97)] || lo + 1;
+  return px.map(p => isBg(p) ? 0 : ramp[Math.max(0, Math.min(ramp.length - 1, Math.round((lum(p) - lo) / Math.max(1, hi - lo) * (ramp.length - 1))))]);
+}
+/* what a picture costs on SHRINCSnet (engine/painter.py estimate): every row a chain of 21 pixels plus a booster
+   that lifts the row's package rate above the row over it */
+const PAINT = {pixel: 1590, boost: 256, floor: 8, step: .05, maxBoost: 9000, budget: 40_000_000};
+function paintCost(lv){
+  const rows = []; for (let r = N - 1; r >= 0; r--) rows.push(lv.slice(r * N, r * N + N).map(l => RATE[l]));   // bottom row first
+  const peaks = rows.map(rs => { let acc = 0, pk = 0; rs.forEach((x, i) => { acc += x; pk = Math.max(pk, acc / (i + 1)); }); return pk; });
+  /* every row in one narrow band just above the costliest row prefix (engine/painter.py plan_rows) */
+  const base = Math.round(Math.max(Math.max(...peaks) * 1.02 + .2, PAINT.floor) * 100) / 100;
+  const pkg = rows.map((_, i) => Math.round((base + (rows.length - 1 - i) * PAINT.step) * 100) / 100);
+  let sats = 0, worst = 0;
+  rows.forEach((rs, i) => { const total = Math.ceil(pkg[i] * (PAINT.pixel * rs.length + PAINT.boost)); worst = Math.max(worst, (total - rs.reduce((a, x) => a + Math.ceil(x * PAINT.pixel), 0)) / PAINT.boost); sats += total; });
+  return {sats, ok: worst <= PAINT.maxBoost};
+}
+/* the picture a launch paints: as many brightness steps as the paint budget allows, like the paint desk */
+function fitArt(img){
+  let lv; for (let s = RAMP.length; s >= 2; s--){ lv = quantize(img, s); const e = paintCost(lv); if (e.ok && e.sats <= PAINT.budget) return lv; }
+  return lv;
+}
+const artString = lv => lv.map(l => l.toString(36)).join('');
+/* the coin's image on pump.fun: its block picture, drawn the way the explorer draws it */
+function blockImage(lv){ const c = document.createElement('canvas'); c.width = c.height = 512; drawArt(c, lv); return c.toDataURL('image/png'); }
+/* a glyph drawn small and quantized: the demo picture before any coin is painted */
+function glyphArt(ch){
+  const c = document.createElement('canvas'); c.width = c.height = 84; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 84, 84); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '800 70px Inter Tight, Arial, sans-serif'; x.fillText(ch, 42, 47);
+  const g = x.createLinearGradient(0, 0, 84, 84); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, 84, 84);
+  return quantize(c);
+}
+/* where a picture cell sits in the explorer's 86-unit grid: 4x4 tiles, row 0 at the bottom, a booster in the
+   last column of every row (its 1x1 tile fills the edge) */
+const cellAt = (i) => { const r = Math.floor(i / N), c = i % N; return {x: 1 + c * 4, y: 1 + (N - 1 - r) * 4, row: N - 1 - r}; };
+/* draws 441 levels as the explorer would show the coin's block */
+function drawArt(cv, lv, opts = {}){
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, g = W / G, pad = Math.max(1, Math.floor(g / 5));
+  ctx.fillStyle = opts.bg || BG; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < N * N; i++){ const p = cellAt(i); ctx.fillStyle = COLORS[lv[i]] || COLORS[0]; ctx.fillRect(p.x * g + pad, H - (p.y + 4) * g + pad, 4 * g - 2 * pad, 4 * g - 2 * pad); }
+  for (let r = 0; r < N; r++){ ctx.fillStyle = COLORS[Math.min(38, 22 + (N - r) % 5)]; ctx.fillRect(85 * g + pad / 2, H - (1 + r * 4 + 1) * g + pad / 2, g - pad, g - pad); }
+}
+/* the real block from the explorer's layout, [x, y, size, level] per transaction. The explorer's view is a square
+   of G by G units: a full block can lay out more than that, and what does not fit is not drawn there either. */
+function drawLayout(cv, lay){
+  const rows = G;
+  const W = cv.width, g = W / G; cv.height = Math.round(rows * g);
+  const ctx = cv.getContext('2d'), H = cv.height, pad = Math.max(1, Math.floor(g / 5));
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  for (const [x, y, s, l] of lay){ if (y + s > rows) continue; ctx.fillStyle = COLORS[l] || COLORS[0]; ctx.fillRect(x * g + pad, H - (y + s) * g + pad, s * g - 2 * pad, s * g - 2 * pad); }
+}
+/* tiny thumbnails as data URLs, one per picture */
+const thumbs = new Map();
+function thumb(art, px = 172){
+  const k = art + px; if (thumbs.has(k)) return thumbs.get(k);
+  const c = document.createElement('canvas'); c.width = c.height = px; drawArt(c, artLevels(art)); const u = c.toDataURL(); thumbs.set(k, u); return u;
+}
+/* the demo picture before any coin is painted: the SatGlyph logo, quantized the way the paint desk does it
+   (the ₿ glyph only if the logo cannot be read) */
+const DEMO = {lv: null};
+const demoLevels = () => DEMO.lv || (DEMO.lv = glyphArt('₿'));
+async function loadDemo(){ try { DEMO.lv = quantize(await loadImg('/SHRINCS/assets/touch.png?v=34661472')); } catch (e) {} }
+
+/* ---------------- state ---------------- */
+const state = {launches: [], cfg: null, coins: null, stats: null, q: '', tab: 'new', wallet: null, token: null, wiz: fresh(), launching: false, log: [], result: null};
+function fresh(){ return {name: '', symbol: '', description: '', x: '', image: null, firstBuy: '', lv: null}; }
+const crPct = () => +((((state.cfg || {}).zec || {}).creator_fee_bps || 100) / 100).toFixed(2);
+const paintSol = () => +(((state.cfg || {}).fees || {}).seal_sol || 0);
+const painted = () => (state.coins || []).filter(c => (c.paint || {}).status === 'painted' && (c.paint || {}).art);
+
+/* ---------------- routing ---------------- */
+const path = () => location.pathname.slice(8).replace(/\/+$/, '') || '/';
+function go(p, sec){
+  const same = p === path() && !location.search;
+  if (!same) history.pushState({}, '', '/SHRINCS' + p);
+  $('#drawer').classList.remove('open');
+  if (!(same && sec)){ render(); window.scrollTo({top: 0, behavior: 'instant'}); }
+  if (sec) requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.getElementById(sec); if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - 70, behavior: same ? 'smooth' : 'instant'}); }));
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a){ e.preventDefault(); go(a.dataset.go, a.dataset.sec); } });
+addEventListener('popstate', render);
+$('#menu').addEventListener('click', () => $('#drawer').classList.toggle('open'));
+let fx = [];
+const onStop = f => fx.push(f);
+function render(){
+  fx.forEach(f => { try { f(); } catch (e) {} }); fx = [];
+  const p = path(), app = $('#app');
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === p && !a.dataset.sec));
+  if (p === '/' && new URLSearchParams(location.search).has('launch')) viewCoin(app,new URLSearchParams(location.search).get('launch'));
+  else if (p === '/') viewHome(app);
+  else if (p === '/launch') viewLaunch(app);
+  else if (p === '/docs') viewDocs(app);
+  else if (p.startsWith('/coin/')) viewCoin(app, p.slice(6));
+  else app.innerHTML = `<section class="pg"><div class="ph"><h1 class="h2">Nothing here.</h1><p>This address does not match a page.</p><div class="acts"><a class="bt" data-go="/">Back home</a></div></div></section>`;
+  reveal();
+}
+
+/* ---------------- data ---------------- */
+async function loadCfg(){ state.cfg = await J('/api/config'); }
+async function loadCoins(more=false){
+  if(state.loading || (more && !state.next)) return;
+  state.loading=true;
+  try{
+    const page=await SatGlyph.api('launches',more?{before:state.next}:{});
+    const mainnet=page.coins.filter(c=>c.network==='mainnet' && c.origin==='SatGlyph');
+    const rows=more?[...(state.coins||[]),...mainnet]:mainnet;
+    state.coins=Array.from(new Map(rows.map(c=>[c.launchTx,c])).values());
+    state.next=page.next;state.listError='';
+    if(more)state.paginated=true;
+  }catch(e){state.listError='Launch records could not be loaded.';}
+  finally{state.loading=false;paintCoins();paintLive();}
+}
+/* ---------------- home ---------------- */
+function viewHome(app){
+  app.innerHTML = `
+  <section class="hero" id="hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hero-emblem" role="img" aria-label="SatGlyph"><img src="/SHRINCS/assets/logo.png?v=ddb84e9a" data-texture="/SHRINCS/assets/card.png?v=34661472" alt=""></div>
+    <h1 class="h1" data-r style="--d:200">${lines('Solana tokens.|<span class="g">Post-quantum block art.</span>', 300, 120)}</h1>
+    <p class="lede" data-r style="--d:650">Launch a token on pump.fun. SatGlyph encodes its artwork in the fees of 441 transactions on SHRINCSnet. Each pixel carries a hash-based signature you can verify against the block.</p>
+    <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
+    <div class="scrollcue" aria-hidden="true"></div>
+  </section>
+
+  <section class="sec" id="coins"><div class="wrap">
+    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Finalized SatGlyph launches on Solana mainnet appear here.</p></div>
+    <div class="cbar" data-r style="--d:160">
+      <span>SatGlyph launches</span>
+      <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ticker or mint" value="${esc(state.q)}" aria-label="Search coins" spellcheck="false"></label>
+    </div>
+    <div id="clist"></div><button type="button" class="bt sm ol" id="board-more" hidden>Load more</button>
+  </div></section>
+
+  <section class="sec" id="how"><div class="wrap">
+    <div class="sh"><h2 class="h2" data-r>${lines('How it works.')}</h2></div>
+    <div class="stack">
+      <div class="st" style="--i:0"><div><div class="n">Artwork</div><h3>Upload your logo.</h3><p>Pick a name, a ticker and an image. The studio turns your logo into 441 colored squares. You can see exactly what you’ll publish before you sign.</p></div><div class="art"><canvas width="84" height="84" data-art="0"></canvas></div></div>
+      <div class="st" style="--i:1"><div><div class="n">pump.fun</div><h3>Launch your token.</h3><p>Connect a Solana wallet. Sign once to save the picture, then again to create the token on pump.fun. Your project appears on the board when Solana confirms it.</p></div><div class="art"><canvas width="84" height="84" data-art="1"></canvas></div></div>
+      <div class="st" style="--i:2"><div><div class="n">SHRINCSnet</div><h3>Watch it get painted.</h3><p>SatGlyph paints your logo on SHRINCSnet. Each square gets its color from a transaction fee. A post-quantum signature protects each brushstroke.</p></div><div class="art"><canvas width="84" height="84" data-art="2"></canvas></div></div>
+      <div class="st" style="--i:3"><div><div class="n">Proof</div><h3>Check the finished picture.</h3><p>Open your token page to follow confirmations. The proof links to the blocks and checks all 441 colors against your original picture. You can see whether they landed in one block or several.</p></div><div class="art"><canvas width="84" height="84" data-art="3"></canvas></div></div>
+    </div>
+  </div></section>
+
+  <section class="sec paper" id="block"><div class="wrap">
+    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one pixel.</span>')}</h2><p class="sub" data-r>Watch the SatGlyph logo take shape, row by row. Each pixel gets its color from the transaction fee per virtual byte. A SHRINCS signature seals the spend.</p></div>
+    <div class="demo" data-r>
+      <div class="demo-h"><span>SatGlyph logo · <b id="pixel-count">0</b> / 441 pixels</span>
+        <div><button type="button" class="bt sm ol" id="pixel-play">Play</button> <button type="button" class="bt sm ol" id="pixel-replay">Replay</button></div>
+      </div>
+      <div class="demo-b"><div class="txl" id="pixel-feed" aria-label="Pixel fee rates"></div>
+        <div class="dblk"><canvas id="pixel-film" width="516" height="516" role="img" aria-label="SatGlyph logo assembled from 441 fee-colored pixels"></canvas>
+          <div class="blabel"><span>Fee encoding</span><span id="pixel-row">Row 0 / 21</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="acts" data-r><a class="bt ol" href="https://mempool.shrincsnet.com/" target="_blank" rel="noopener noreferrer">Explore SHRINCSnet blocks</a><a class="bt ol" data-go="/docs" data-sec="paint">Read the painting protocol</a></div>
+  </div></section>
+
+  <section class="sec paper" id="numbers"><div class="wrap">
+    <div class="sh"><h2 class="h2" data-r>A glyph in numbers. <span class="g">Down to the pixel.</span></h2></div>
+    <div class="nums">
+      <div class="nb" data-r><b data-n="441">0</b><span>pixels per artwork</span></div>
+      <div class="nb" data-r style="--d:100"><b data-n="462">0</b><span>transactions paint one logo</span></div>
+      <div class="nb" data-r style="--d:200"><b data-n="21">0</b><span>row boosters per plan</span></div>
+      <div class="nb" data-r style="--d:300"><b data-n="420">0</b><span>adjacent pixel links in 21 rows</span></div>
+    </div>
+    <div class="live" id="live" data-r></div>
+  </div></section>
+
+  <section class="cta"><h2 class="h2" data-r>${lines('Your logo.|<span style="color:var(--btc)">On chain.</span>')}</h2><p class="sub" data-r style="--d:150">Preview your picture, launch your token and follow the painting from your project page.</p>
+    <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
+  let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
+  $('#board-more').onclick=()=>loadCoins(!state.listError && !!state.next);
+  if(!state.coins)loadCoins();
+  paintCoins(); paintLive(); hero(); stepArt(); blockFilm(); counters();
+}
+
+function paintCoins(){
+  const el=$('#clist'); if(!el) return;
+  const more=$('#board-more');more.hidden=!state.next && !state.listError;more.textContent=state.listError?'Retry loading projects':'Load more';
+  if(!state.coins){el.textContent=state.listError || 'Loading launches…';return;}
+  const query=state.q.trim().toLowerCase();
+  const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
+  if(!rows.length){el.innerHTML=state.coins.length || state.next ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
+  el.innerHTML='<div class="grid">'+rows.map(c=>SatGlyphCoin.card(c,'?launch='+encodeURIComponent(c.launchTx))).join('')+'</div>';
+}
+function paintLive(){
+  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>'+(state.next?'Confirmed launches loaded':'Confirmed SatGlyph launches')+'</span></div>';
+}
+/* ---------------- hero ---------------- */
+/* the interference field: a lattice of tiles lit by two coherent sources, the fringes drift slowly */
+function field(){
+  const cv = $('#field'); if (!cv || calm()) return;
+  const ctx = cv.getContext('2d'); let W, H, raf = 0, vis = true, last = 0; const S = 18, dpr = Math.min(2, devicePixelRatio || 1);
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size();
+  const frame = t => {
+    raf = requestAnimationFrame(frame); if (!vis || t - last < 33) return; last = t;
+    ctx.clearRect(0, 0, W, H); const ts = t / 1000, ax = W * .5 - 140 - 40 * Math.sin(ts * .21), bx = W * .5 + 140 + 40 * Math.sin(ts * .17), sy = H * .38, k = .045;
+    for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S){
+      const a = Math.hypot(x - ax, y - sy), b = Math.hypot(x - bx, y - sy), v = Math.cos(k * a - ts * 1.6) + Math.cos(k * b - ts * 1.6), i = (v * v) / 4;
+      if (i < .08) continue;
+      ctx.fillStyle = i > .82 ? `rgba(166,116,16,${(i - .82) * 1.4})` : `rgba(210,161,49,${i * .23})`;
+      ctx.fillRect(x - 6, y - 6, 12, 12);
+    }
+  };
+  raf = requestAnimationFrame(frame);
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; }); io.observe(cv);
+  addEventListener('resize', size);
+  onStop(() => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('resize', size); });
+}
+function hero(){
+  field();
+  const region=$('#hero');
+  setTimeout(()=>$$('[data-r]',region).forEach(el=>el.classList.add('in')),30);
+  onStop(window.mountSatGlyphEmblem($('.hero-emblem',region),region));
+}
+/* the four little blocks next to the steps */
+function stepArt(){
+  const lv = demoLevels();
+  $$('[data-art]').forEach(c => {
+    const s = +c.dataset.art, x = c.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 84, 84);
+    for (let i = 0; i < N * N; i++){ const r = Math.floor(i / N), col = i % N;
+      let l = lv[i], a = 1;
+      if (s === 0){ l = 0; a = .25; }
+      if (s === 1){ l = (r * 7 + col * 3) % 19; a = .35 + ((r + col) % 3) * .15; }
+      if (s === 2 && r < 8){ l = (r * 5 + col * 11) % 19; a = .3; }
+      x.globalAlpha = a; x.fillStyle = COLORS[l]; x.fillRect(col * 4, r * 4, 3, 3); }
+    x.globalAlpha = 1;
+    if (s === 0){ x.fillStyle = COLORS[16]; x.fillRect(40, 40, 3, 3); }
+    if (s === 3){ x.fillStyle = 'rgba(247,147,26,.9)'; x.fillRect(0, 81, 84, 3); }
+  });
+}
+function blockFilm(){
+  const canvas=$('#pixel-film'), feed=$('#pixel-feed'), play=$('#pixel-play'), counter=$('#pixel-count'), rowLabel=$('#pixel-row');
+  const ctx=canvas.getContext('2d'), unit=canvas.width/G, levels=demoLevels(), total=N*N;
+  let count=0, timer=0, visible=false, paused=false;
+
+  function stop(){
+    clearInterval(timer); timer=0;
+    play.textContent=count===total?'Play again':count?'Resume':'Play';
+  }
+  function clear(){
+    stop(); count=0; feed.replaceChildren(); counter.textContent='0'; rowLabel.textContent='Row 0 / '+N;
+    ctx.fillStyle=BG; ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+  function draw(batch){
+    const end=Math.min(total,count+batch);
+    while(count<end){
+      const row=Math.floor(count/N), col=count%N, index=(N-1-row)*N+col;
+      const level=levels[index], color=COLORS[level], tile=cellAt(index);
+      ctx.fillStyle=color; ctx.fillRect(tile.x*unit+1,canvas.height-(tile.y+4)*unit+1,4*unit-2,4*unit-2);
+      count++;
+      if(count>end-24){
+        feed.insertAdjacentHTML('beforeend','<div><i style="background:'+color+'"></i><span>Row '+(row+1)+' · pixel '+(col+1)+'</span><b>'+RATE[level]+' sat/vB</b></div>');
+        if(feed.childElementCount>24) feed.firstElementChild.remove();
+      }
+    }
+    feed.scrollTop=feed.scrollHeight;
+    counter.textContent=count; rowLabel.textContent='Row '+Math.ceil(count/N)+' / '+N;
+    if(count===total) stop();
+  }
+  function start(){
+    if(timer || count===total) return;
+    play.textContent='Pause'; timer=setInterval(()=>draw(2),55);
+  }
+  function sync(){
+    if(!visible || document.hidden || paused){stop();return;}
+    start();
+  }
+  play.onclick=()=>{
+    if(timer){paused=true;stop();return;}
+    if(count===total) clear();
+    paused=false;start();
+  };
+  $('#pixel-replay').onclick=()=>{clear();paused=false;start();};
+  clear();
+  if(calm()) draw(total);
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});
+  observer.observe(canvas);
+  document.addEventListener('visibilitychange',sync);
+  onStop(()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',sync);});
+}
+/* figures count up the first time they are on screen */
+function counters(){
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, n = +el.dataset.n, s = el.dataset.s || '', t0 = performance.now(), D = calm() ? 1 : 1600;
+    const f = t => { const k = Math.min(1, (t - t0) / D); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 4))) + s; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }), {threshold: .6});
+  $$('[data-n]').forEach(e => io.observe(e)); onStop(() => io.disconnect());
+}
+
+/* ---------------- launch ---------------- */
+function viewLaunch(app){
+  const W = state.wiz;
+  app.innerHTML = `<section class="pg"><div class="wrap">
+    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Compile your artwork and launch a token on pump.fun with your Solana wallet. You can also export the pixel plan.</p></div>
+    <div class="lay">
+      <div>
+        <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview shows the colors encoded by the painting transactions.</p>
+          <div class="drop" id="drop"><div class="pv" id="pv" style="${W.image ? `background-image:url(${W.image})` : ''}">${W.image ? '' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}</div><div><b>${W.image ? 'Replace the logo' : 'Add a logo'}</b><span>Square works best, bold shapes paint best. PNG, JPG, GIF or WebP, up to 15 MB. Drop it here or click.</span></div><input type="file" id="file" accept="image/*" class="off"></div>
+          <div class="r2"><div class="fl"><label for="f-name">Name</label><input class="fi" id="f-name" maxlength="32" placeholder="Satoshi's Cat" value="${esc(W.name)}"></div>
+            <div class="fl"><label for="f-symbol">Ticker</label><input class="fi mn" id="f-symbol" maxlength="10" placeholder="SCAT" value="${esc(W.symbol)}"></div></div>
+          <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" maxlength="280" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea></div>
+          <div class="r2"><div class="fl"><label for="f-x">X link <i>optional</i></label><input class="fi" id="f-x" placeholder="https://x.com/…" value="${esc(W.x)}"></div>
+            <div class="fl"><label for="f-firstBuy">Existing mint <i>export only</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
+        </div>
+        <div class="box" data-r style="--d:240"><h3>Artwork fingerprint</h3><p>The studio hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p></div>
+      </div>
+      <div class="side" data-r style="--d:300">
+        <div class="prev" id="prev"></div>
+        <div class="box" style="margin:0"><div class="kv" id="sum"></div>
+          <div id="issuance"><p class="nt">Solana mainnet · Two wallet signatures. The first publishes your artwork, title and story permanently. The second creates your pump.fun token with no initial buy. Each step costs SOL and shows its estimate before signing.</p>
+          <div data-details role="status" aria-live="polite" style="overflow-wrap:anywhere"></div><button class="bt lg fw gd" data-action type="button">Review token launch</button><button class="bt sm ol" data-reset type="button" hidden>Discard local draft</button><details><summary>Resume from an artwork transaction</summary><label class="fl">Finalized artwork signature<input class="fi" data-record spellcheck="false" autocomplete="off"></label><button class="bt sm ol" type="button" data-recover>Recover launch</button></details></div>
+          <button class="bt sm fw ol" id="go" type="button" style="margin-top:18px"></button>
+          <p class="nt">The file is created in your browser. Only confirmed issuance creates a public launch record.</p>
+          <div class="log ${state.log.length ? '' : 'off'}" id="log">${state.log.map(([m, c]) => `<div class="${c}">${esc(m)}</div>`).join('')}</div></div>
+      </div>
+    </div></div></section>`;
+  const setImg = async f => { if (!f) return; if (!/^image\//.test(f.type)) return toast('That is not an image'); if (f.size > 15_000_000) return toast('The image is larger than 15 MB'); try { W.lv = fitArt(await loadImg(await coinImage(f))); W.image = blockImage(W.lv); } catch (e) { return toast(e.message || 'The image could not be read'); } $('#pv').style.backgroundImage = `url(${W.image})`; $('#pv').innerHTML = ''; $('#drop b').textContent = 'Replace the logo'; paintPrev(); };
+  const drop = $('#drop');
+  drop.addEventListener('click', e => { if (e.target.id !== 'file') $('#file').click(); });
+  $('#file').addEventListener('change', e => setImg(e.target.files[0]));
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); setImg(e.dataTransfer.files[0]); });
+  ['name', 'description', 'x', 'firstBuy'].forEach(k => $('#f-' + k).addEventListener('input', e => { W[k] = e.target.value; paintPrev(); }));
+  $('#f-symbol').addEventListener('input', e => { W.symbol = e.target.value.replace(/[^A-Za-z0-9]/g, ''); e.target.value = W.symbol; paintPrev(); });
+  $('#go').addEventListener('click', exportPlan);
+  paintPrev(); paintBtn();
+  onStop(SatGlyph.mount($('#issuance'),()=>{
+    if(W.firstBuy.trim())throw Error('Clear the existing mint to create a new token.');
+    return {name:W.name.trim(),symbol:W.symbol.trim(),description:W.description.trim(),x:W.x.trim(),pixels:W.lv?artString(W.lv):''};
+  },draft=>{
+    for(const k of ['name','symbol','description','x']){W[k]=draft[k];$('#f-'+k).value=W[k];}
+    W.firstBuy='';$('#f-firstBuy').value='';W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
+    $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();$('#drop b').textContent='Replace the logo';paintPrev();
+  }));
+}
+/* the right column shows the block the coin will become, as the logo is added */
+function paintPrev(){
+  const el = $('#prev'); if (!el) return; const W = state.wiz;
+  el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
+    <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
+  const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
+  $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
+}
+function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
+async function exportPlan(){
+  const w=state.wiz;
+  if(!w.lv || !w.name.trim()) return toast('Add artwork and a title first.');
+  const mint=String(w.firstBuy || '').trim();
+  if(mint && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return toast('Check the mint address.');
+  const artwork={version:'satglyph-1',network:'unassigned',palette:'satglyph-fee-v1',width:21,height:21,pixels:artString(w.lv)};
+  const bytes=new TextEncoder().encode(JSON.stringify(artwork));
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const rows=Array.from({length:21},(_,i)=>({row:20-i,pixels:w.lv.slice((20-i)*21,(21-i)*21).map(level=>({level,targetSatPerVbyte:RATE[level]})),boosterSlots:1}));
+  const blob=new Blob([JSON.stringify({artwork,sha256:hash,title:w.name,ticker:w.symbol,description:w.description,x:w.x,mint,rows},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download='satglyph-'+hash.slice(0,12)+'.json'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),3000); toast('Glyph plan exported.');
+}
+/* ---------------- coin page ---------------- */
+async function viewCoin(app,mint){
+  app.innerHTML='<section class="pg"><div class="ph">Checking issuance on Solana mainnet…</div></section>';
+  let c={};try{
+    if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
+      const response=await fetch('https://raw.githubusercontent.com/cianmanrun/SHRINCS/main/data/details/'+encodeURIComponent(mint)+'.json');
+      const receipt=response.ok?await response.json():{};
+      if(receipt.mint===mint && receipt.network==='mainnet')c=await SatGlyph.api('coin',{tx:receipt.launchTx});
+    } else c=await SatGlyph.api('coin',{tx:mint});
+  }catch{}
+  if(new URLSearchParams(location.search).get('launch')!==mint && path()!=='/coin/'+mint)return;
+  if(c.origin!=='SatGlyph' || c.network!=='mainnet' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
+  SatGlyphCoin.detail(app,c,copy);
+}
+/* ---------------- docs ---------------- */
+function viewDocs(app){
+  const pd = (state.cfg || {}).paint || {};
+  app.innerHTML = `<section class="pg"><div class="wrap">
+    <div class="ph"><h1 class="h2" data-r>${lines('Docs.')}</h1><p data-r style="--d:120">Learn how to launch a token, how its picture is painted and how to check the proof.</p></div>
+    <div class="faq" data-r style="--d:200">
+<details open><summary>What is SatGlyph?</summary><div><p>Launch a pump.fun token on Solana mainnet and follow its pixel painting on SHRINCSnet. The Solana record preserves the original image. The SHRINCSnet transactions carry the colors.</p></div></details>
+<details><summary>Where do I see my plan?</summary><div><p>The studio previews your artwork in your browser. The downloaded JSON contains the target network, palette and ordered rows.</p></div></details>
+<details><summary>How is an image converted?</summary><div><p>The browser crops a square and samples 441 positions. Corner colours estimate the background. Foreground brightness is quantized into fee bands.</p></div></details>
+<details><summary>What makes the painting post-quantum?</summary><div><p>Each painting input spends a Pay-to-Merkle-Root output through its SHRINCS signature branch. SHRINCS uses hash-based signatures designed to resist quantum attacks. The artwork lives on SHRINCSnet, an experimental Bitcoin signet with its own blocks and explorer. Token issuance settles on Solana mainnet. Your Solana wallet uses its normal signature scheme.</p><p><a href="https://shrincsnet.com/">SHRINCSnet network and protocol</a></p></div></details>
+<details><summary>When is a picture verified?</summary><div><p>The verifier reads confirmed blocks, checks their transaction and witness commitments, verifies every SHRINCS signature, then compares each pixel fee with the color saved on Solana. The project page shows the block links and identifies paintings spread across several blocks.</p></div></details>
+<details id="paint"><summary>How are transactions arranged?</summary><div><p>Each row contains 21 pixel transactions followed by a booster. Rows proceed from bottom to top. Within each row, a pixel spends an output of the preceding transaction.</p></div></details>
+<details><summary>What sets a pixel colour?</summary><div><p>Divide the fee in satoshis by the virtual size in bytes. The renderer looks up the resulting band in the fee palette. A different fee can produce a different colour.</p></div></details>
+<details><summary>How is the fingerprint calculated?</summary><div><p>SHA-256 covers the UTF-8 JSON encoding of version, network, palette, width, height and pixels, in that order. Pixels are base-36 indices in reading order from the top left.</p></div></details>
+<details><summary>How do I inspect a finished painting?</summary><div><p>Open a token on the project board. Its painting record lists the confirmed transactions and links to the blocks that contain them.</p></div></details>
+<details><summary>How do I check a downloaded file?</summary><div><p>Run <code>node verify.cjs your-plan.json</code> using the verifier in the SatGlyph repository. It recalculates the artwork fingerprint from the exported fields.</p></div></details>
+<details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
+<details><summary>What appears on the launch board?</summary><div><p>The board reads finalized Solana transactions and checks the SatGlyph issuance marker, artwork record and pump.fun creation instruction before listing a token.</p></div></details>
+<details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Community voting takes place outside the studio.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Connect a Solana wallet to publish the artwork and create a pump.fun token in two separately approved transactions. The first fee is spent even if you stop before creation. Your browser saves each signed step so you can resume with the same wallet. Follow the SHRINCSnet painting status on the token page. You can also export a local plan. The header links to the official X account. The CA will appear there when published.</p></div></details>
+    </div></div></section>`;
+}
+
+
+/* ---------------- motion ---------------- */
+let rio = null;
+function reveal(){
+  if (rio) rio.disconnect();
+  if (!('IntersectionObserver' in window)){ $$('[data-r]').forEach(e => e.classList.add('in')); return; }
+  rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); rio.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -40px 0px'});
+  $$('[data-r]').forEach(e => { if (!e.closest('#hero')) rio.observe(e); });
+}
+{ const hd = $('#hd'); let t = 0; const f = () => { t = 0; hd.classList.toggle('solid', scrollY > 10); }; addEventListener('scroll', () => { if (!t) t = requestAnimationFrame(f); }, {passive: true}); f(); }
+if (fine) document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.cc'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
+
+/* ---------------- boot ---------------- */
+function setCa(ca){
+  const h = $('#hca'); h.dataset.ca = ca || '';
+  $('#hca-f').textContent = ca || 'TBA'; $('#hca-s').textContent = ca ? short(ca) : 'TBA';
+  if (ca){ $('#ft-ca').innerHTML = `<span class="mono" style="cursor:copy" id="ftca">CA ${esc(ca)}</span>`; $('#ftca').addEventListener('click', () => copy(ca, 'Contract address copied')); }
+}
+(async () => {
+  if (!calm()) document.documentElement.classList.add('motion');
+  const hca = $('#hca'); hca.addEventListener('click', () => { if (!hca.dataset.ca) return toast('The CA is posted here at launch'); copy(hca.dataset.ca, 'Contract address copied'); hca.classList.add('ok'); setTimeout(() => hca.classList.remove('ok'), 1400); });
+  /* the pages that print config values wait for it; the rest draw at once */
+  const needsCfg = path() === '/docs' || path() === '/launch';
+  const cfg = loadCfg();
+  await loadDemo();
+  if (needsCfg) await cfg;
+  render(); document.body.classList.add('booted');
+  await cfg;
+  const b = (state.cfg || {}).brand || {};
+  setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
+  const poll = (state.cfg || {}).poll || {};
+  setInterval(() => { if (!document.hidden && path() === '/' && !location.search && !state.paginated) loadCoins(); }, 60000);
+})();
+})();
+</script>
+</body>
+</html>
