@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const {Connection, Keypair, Transaction} = require('@solana/web3.js');
+const {Connection, Keypair, PublicKey, AddressLookupTableAccount, TransactionMessage, VersionedTransaction} = require('@solana/web3.js');
 const bs58 = require('bs58').default;
 const {PNG} = require('pngjs');
 process.env.SATGLYPH_SEED = crypto.randomBytes(32).toString('hex');
@@ -21,18 +21,26 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
   mock('getBalance',async()=>2e8);
   mock('simulateTransaction',async()=>({value:{err:null,accounts:[{lamports:1.9e8}]}}));
   mock('getParsedTransaction',async id=>ledger.get(id));
-  mock('getAccountInfo',async()=>null);
+  const {PUMP_SDK,PUMP_PROGRAM_ID,holderRewardsPda,bondingCurvePda}=require('@pump-fun/pump-sdk');
+  const quoteMint=new PublicKey('3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh'),BN=require('bn.js');
+  const sample=await PUMP_SDK.createV2Instruction({mint:publicKey,name:'test',symbol:'T',uri:'test',creator:wallet.publicKey,user:wallet.publicKey,mayhemMode:false,quoteMint,holderReward:true,creatorFeeBps:new BN(100)});
+  const table=new AddressLookupTableAccount({key:Keypair.generate().publicKey,state:{deactivationSlot:(1n<<64n)-1n,lastExtendedSlot:0,lastExtendedSlotStartIndex:0,addresses:sample.keys.filter(k=>!k.isSigner).map(k=>k.pubkey)}});
+  let issuedMint;
+  mock('getAddressLookupTable',async()=>({value:table}));
+  mock('getAccountInfo',async pk=>issuedMint && pk.equals(bondingCurvePda(issuedMint))?{owner:PUMP_PROGRAM_ID}:null);
+  t.mock.method(PUMP_SDK,'decodeBondingCurve',()=>({quoteMint,isHolderReward:true,creator:holderRewardsPda(issuedMint),creatorFeeBps:new BN(100)}));
   mock('getSignaturesForAddress',async()=>[...ledger].map(([signature,record])=>({signature,err:null,memo:record.transaction.message.instructions.at(-1).parsed})));
   mock('sendRawTransaction',async bytes=>{
-    const tx=Transaction.from(bytes), msg=tx.compileMessage(), id=bs58.encode(tx.signature);
-    const instructions=tx.instructions.map(ix=>ix.programId.toBase58().startsWith('MemoSq')?{programId:ix.programId,parsed:ix.data.toString()}:{programId:ix.programId,accounts:ix.keys.map(k=>k.pubkey),data:bs58.encode(ix.data)});
-    ledger.set(id,{meta:{err:null},blockTime:1700000000,transaction:{message:{instructions,accountKeys:msg.accountKeys.map((pubkey,i)=>({pubkey,signer:i<msg.header.numRequiredSignatures}))}}});
+    const tx=VersionedTransaction.deserialize(bytes),msg=tx.message,id=bs58.encode(tx.signatures[0]);
+    const decoded=TransactionMessage.decompile(msg,{addressLookupTableAccounts:[table]});
+    const instructions=decoded.instructions.map(ix=>ix.programId.toBase58().startsWith('MemoSq')?{programId:ix.programId,parsed:ix.data.toString()}:{programId:ix.programId,accounts:ix.keys.map(k=>k.pubkey),data:bs58.encode(ix.data)});
+    ledger.set(id,{meta:{err:null},blockTime:1700000000,transaction:{message:{instructions,accountKeys:msg.staticAccountKeys.map((pubkey,i)=>({pubkey,signer:i<msg.header.numRequiredSignatures}))}}});
     return id;
   });
   async function send(prepared){
-    const tx=Transaction.from(Buffer.from(prepared.wire,'base64'));
-    assert.equal(tx.verifySignatures(),false);tx.partialSign(wallet);assert.equal(tx.verifySignatures(),true);
-    const wire=tx.serialize().toString('base64');
+    const tx=VersionedTransaction.deserialize(Buffer.from(prepared.wire,'base64'));
+    assert.ok(!tx.signatures[0].some(Boolean));tx.sign([wallet]);assert.ok(tx.signatures[0].some(Boolean));
+    const wire=Buffer.from(tx.serialize()).toString('base64');
     const invalid=await request('send',{}, {wire,permit:'00'.repeat(32)});assert.equal(invalid.code,400);
     const result=await request('send',{}, {wire,permit:prepared.permit});assert.equal(result.code,200);return result.data.signature;
   }
@@ -45,8 +53,9 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
   const wrong=await request('prepare',{}, {stage:'issue',owner:publicKey.toBase58(),record});assert.equal(wrong.code,400);
   const issue=await request('prepare',{}, {stage:'issue',owner,record});assert.equal(issue.code,200);
   assert.equal(issue.data.mint,art.data.mint);
+  issuedMint=new PublicKey(issue.data.mint);
   const tx=await send(issue.data), coin=await request('coin',{tx});
-  assert.equal(coin.code,200);assert.equal(coin.data.network,'mainnet');assert.equal(coin.data.launchTx,tx);assert.equal(coin.data.record,record);
+  assert.equal(coin.code,200);assert.equal(coin.data.network,'mainnet');assert.equal(coin.data.holderReward,true);assert.equal(coin.data.quote,'WBTC');assert.equal(coin.data.creatorFeeBps,100);assert.equal(coin.data.launchTx,tx);assert.equal(coin.data.record,record);
   assert.equal(coin.data.mint,art.data.mint);assert.deepEqual((await request('launches')).data.coins,[coin.data]);
   const meta=(await request('meta',{record})).data;assert.equal(meta.properties.satglyph.pixels,draft.pixels);assert.equal(meta.twitter,undefined);assert.equal(meta.website,undefined);
   const image=PNG.sync.read((await request('image',{record})).data);assert.equal(image.width,525);assert.equal(image.height,525);

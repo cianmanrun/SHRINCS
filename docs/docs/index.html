@@ -354,7 +354,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <link rel="stylesheet" href="/SHRINCS/assets/desk.css">
 <link rel="stylesheet" href="/SHRINCS/assets/coin-view.css?v=board-scroll-1">
 <script src="/SHRINCS/assets/signet-proof.js?v=1"></script>
-<script src="/SHRINCS/assets/coin-view.js?v=mainnet-1"></script>
+<script src="/SHRINCS/assets/coin-view.js?v=wbtc-1"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -804,12 +804,12 @@ function viewLaunch(app){
           <div class="r2"><div class="fl"><label for="f-x">X link <i>optional</i></label><input class="fi" id="f-x" placeholder="https://x.com/…" value="${esc(W.x)}"></div>
             <div class="fl"><label for="f-firstBuy">Existing mint <i>export only</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
         </div>
-        <div class="box" data-r style="--d:240"><h3>Artwork fingerprint</h3><p>The studio hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p></div>
+        <div class="box" data-r style="--d:240"><h3>Holder rewards</h3><p>New launches pair with Wormhole WBTC on Solana. The full 1% creator fee accrues to holders through pump.fun’s rewards program.</p></div><div class="box" data-r><h3>Artwork fingerprint</h3><p>The studio hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p></div>
       </div>
       <div class="side" data-r style="--d:300">
         <div class="prev" id="prev"></div>
         <div class="box" style="margin:0"><div class="kv" id="sum"></div>
-          <div id="issuance"><p class="nt">Solana mainnet · Two wallet signatures. The first publishes your artwork, title and story permanently. The second creates your pump.fun token with no initial buy. Each step costs SOL and shows its estimate before signing.</p>
+          <div id="issuance"><p class="nt">Solana mainnet · Two wallet signatures. The first publishes your artwork, title and story permanently. The second creates your WBTC-paired token with holder rewards enabled. Each step shows its SOL cost before signing.</p>
           <div data-details role="status" aria-live="polite" style="overflow-wrap:anywhere"></div><button class="bt lg fw gd" data-action type="button">Review token launch</button><button class="bt sm ol" data-reset type="button" hidden>Discard local draft</button><details><summary>Resume from an artwork transaction</summary><label class="fl">Finalized artwork signature<input class="fi" data-record spellcheck="false" autocomplete="off"></label><button class="bt sm ol" type="button" data-recover>Recover launch</button></details></div>
           <button class="bt sm fw ol" id="go" type="button" style="margin-top:18px"></button>
           <p class="nt">The file is created in your browser. Only confirmed issuance creates a public launch record.</p>
@@ -842,7 +842,7 @@ function paintPrev(){
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
   const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
-  $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
+  $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Pair</span><span>WBTC</span></div><div><span>Creator fee</span><span>1% to holders</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
 function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
 async function exportPlan(){

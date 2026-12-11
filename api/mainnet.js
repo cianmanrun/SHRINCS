@@ -1,7 +1,7 @@
-const {createHmac,timingSafeEqual} = require('node:crypto');
+const {createHmac,timingSafeEqual,createPublicKey,verify:verifySignature} = require('node:crypto');
 const {deflateRawSync,inflateRawSync} = require('node:zlib');
-const {Connection,Keypair,PublicKey,VersionedTransaction,Transaction,TransactionInstruction,ComputeBudgetProgram} = require('@solana/web3.js');
-const {PUMP_SDK,PUMP_PROGRAM_ID} = require('@pump-fun/pump-sdk');
+const {Connection,Keypair,PublicKey,VersionedTransaction,TransactionMessage,Transaction,TransactionInstruction,ComputeBudgetProgram} = require('@solana/web3.js');
+const {PUMP_SDK,PUMP_PROGRAM_ID,holderRewardsPda,bondingCurvePda} = require('@pump-fun/pump-sdk');
 const bs58 = require('bs58').default;
 const {PNG} = require('pngjs');
 const base = 'https://satglyph-launch.vercel.app/api/mainnet';
@@ -10,6 +10,10 @@ const memo = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 const chain = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
 let verifiedNetwork=false;
 async function ensureMainnet(){if(!verifiedNetwork){if(await rpc.getGenesisHash()!==chain)throw Error('Network mismatch');verifiedNetwork=true;}}
+const BN=require('bn.js');
+const WBTC=new PublicKey('3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh');
+const PUMP_TABLE=new PublicKey('Hyif6eWb8x88RVrvjPfabsgRYnwkVnyByEXTVTXbUcyP');
+const rewards={quoteMint:WBTC,creatorFeeBps:new BN(100),holderReward:true};
 const palette = ['007d3d','557d00','5d7d01','637d02','6d7d04','757d05','7d7d06','867d08','8c7d09','957d0b','9b7d0c','a67d0e','aa7d0f','b27d10','bb7d11','bf7d12','bf7815','bf7319','be6c1e'];
 function requireValue(condition,message){if(!condition)throw Object.assign(new Error(message),{status:400});}
 function mac(message){if(!process.env.SATGLYPH_SEED)throw Error('Missing service key');return createHmac('sha256',process.env.SATGLYPH_SEED).update('SatGlyph/mainnet/v1\0').update(message).digest();}
@@ -26,9 +30,9 @@ function validate(d){
 }
 function mintFor(d){return key('mainnet-mint-v1:'+JSON.stringify(d));}
 function instruction(data,signers){return new TransactionInstruction({programId:memo,keys:signers.map(k=>({pubkey:k.publicKey,isSigner:true,isWritable:false})),data:Buffer.from(data)});}
-function creation(d,ref){
+function creation(d,ref,withRewards=true){
  const owner=new PublicKey(d.owner);
- return PUMP_SDK.createV2Instruction({mint:mintFor(d).publicKey,user:owner,creator:owner,name:d.name,symbol:d.symbol,uri:base+'?op=meta&record='+ref,mayhemMode:false,holderReward:false});
+ return PUMP_SDK.createV2Instruction({mint:mintFor(d).publicKey,user:owner,creator:owner,name:d.name,symbol:d.symbol,uri:base+'?op=meta&record='+ref,mayhemMode:false,...(withRewards?rewards:{holderReward:false})});
 }
 function signature(s){requireValue(typeof s==='string' && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(s),'Invalid transaction signature.');return s;}
 const finalizedRecords=new Map();
@@ -76,18 +80,27 @@ async function prepare(body){
    const packed=deflateRawSync(JSON.stringify(d)).toString('base64url');
    tx.add(ComputeBudgetProgram.setComputeUnitLimit({units:1000000}),instruction('SG1:'+packed,[marker]));signers=[marker];
  }
- tx.partialSign(...signers);
+ let message;
+ if(issuing){
+   const {value:table}=await rpc.getAddressLookupTable(PUMP_TABLE);
+   if(!table?.isActive())throw Error('Launch address table unavailable');
+   message=new TransactionMessage({payerKey:payer,recentBlockhash:latest.blockhash,instructions:tx.instructions}).compileToV0Message([table]);
+ }else message=tx.compileMessage();
+ const ready=new VersionedTransaction(message);ready.sign(signers);
  let wire;
- try{wire=tx.serialize({requireAllSignatures:false}).toString('base64');}
- catch{requireValue(false,'The artwork record exceeds the transaction size limit. Shorten the story and retry.');}
- const fee=(await rpc.getFeeForMessage(tx.compileMessage())).value;
+ try{
+   const bytes=ready.serialize();
+   if(bytes.length>1232)throw Error('size');
+   wire=Buffer.from(bytes).toString('base64');
+ }catch{requireValue(false,'Transaction exceeds the Solana size limit. Shorten the artwork description or symbol and retry.');}
+ const fee=(await rpc.getFeeForMessage(message)).value;
  requireValue(fee!=null,'Blockhash expired. Review again.');
  const before=await rpc.getBalance(payer);
  const sim=await rpc.simulateTransaction(VersionedTransaction.deserialize(Buffer.from(wire,'base64')), {sigVerify:false,commitment:'confirmed',accounts:{encoding:'base64',addresses:[payer.toBase58()]}});
  requireValue(!sim.value.err,'Simulation failed. Check your SOL balance and retry: '+JSON.stringify(sim.value.err));
  const after=sim.value.accounts?.[0]?.lamports;
  requireValue(Number.isSafeInteger(after),'RPC did not return the simulated payer balance.');
- return {network:'mainnet',wire,permit:mac(tx.serializeMessage()).toString('hex'),fee,estimatedDebit:Math.max(fee,before-after),mint:mint.publicKey.toBase58(),lastValidBlockHeight:latest.lastValidBlockHeight};
+ return {network:'mainnet',wire,permit:mac(message.serialize()).toString('hex'),fee,estimatedDebit:Math.max(fee,before-after),mint:mint.publicKey.toBase58(),lastValidBlockHeight:latest.lastValidBlockHeight};
 }
 async function issueRecord(sig){
  const tx=await confirmed(sig);
@@ -95,9 +108,18 @@ async function issueRecord(sig){
  const ref=memoString(tx,'SGI1:');
  const art=await confirmed(ref), d=decodeDraft(art), mint=mintFor(d).publicKey;
  const ix=tx.transaction.message.instructions.find(i=>i.programId.equals(PUMP_PROGRAM_ID) && i.accounts?.[0]?.equals(mint));
- const expected=await creation(d,ref);
- requireValue(ix && ix.data===bs58.encode(expected.data) && ix.accounts.length===expected.keys.length && expected.keys.every((k,i)=>ix.accounts[i].equals(k.pubkey)) && signed(tx,mint) && tx.transaction.message.accountKeys[0].pubkey.toBase58()===d.owner,'Invalid pump.fun issuance.');
- return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:imageUrl(ref),launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:false};
+ const matches=expected=>ix && ix.data===bs58.encode(expected.data) && ix.accounts.length===expected.keys.length && expected.keys.every((k,i)=>ix.accounts[i].equals(k.pubkey));
+ const withRewards=matches(await creation(d,ref));
+ requireValue((withRewards || matches(await creation(d,ref,false))) && signed(tx,mint) && tx.transaction.message.accountKeys[0].pubkey.toBase58()===d.owner,'Invalid pump.fun issuance.');
+ let rewardAddress=null;
+ if(withRewards){
+   const info=await rpc.getAccountInfo(bondingCurvePda(mint),'finalized');
+   if(!info || !info.owner.equals(PUMP_PROGRAM_ID))throw Error('Bonding curve unavailable');
+   const curve=PUMP_SDK.decodeBondingCurve(info),vault=holderRewardsPda(mint);
+   requireValue(curve.quoteMint.equals(WBTC) && curve.isHolderReward && curve.creator.equals(vault) && curve.creatorFeeBps.eqn(100),'Curve reward configuration mismatch.');
+   rewardAddress=vault.toBase58();
+ }
+ return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:imageUrl(ref),launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:withRewards,quote:withRewards?'WBTC':'SOL',quoteMint:withRewards?WBTC.toBase58():null,creatorFeeBps:withRewards?100:null,rewardAddress};
 }
 function imageUrl(record){
  return base+'?op=image&record='+record+'&v=2';
@@ -126,10 +148,14 @@ module.exports=async(req,res)=>{
    if(op==='prepare')return res.json(await prepare(body));
    if(op==='send'){
      requireValue(typeof body.wire==='string' && body.wire.length<=1650,'Invalid wire length.');
-     const raw=Buffer.from(body.wire,'base64'),signedTx=Transaction.from(raw);
+     const raw=Buffer.from(body.wire,'base64'),signedTx=VersionedTransaction.deserialize(raw);
+     const message=Buffer.from(signedTx.message.serialize());
      requireValue(typeof body.permit==='string' && /^[0-9a-f]{64}$/.test(body.permit),'Invalid authorization.');
      const permit=Buffer.from(body.permit,'hex');
-     requireValue(permit.length===32 && timingSafeEqual(permit,mac(signedTx.serializeMessage())) && signedTx.verifySignatures(),'Invalid signed transaction.');
+     requireValue(permit.length===32 && timingSafeEqual(permit,mac(message)) && signedTx.signatures.every((sig,i)=>{
+       const der=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),signedTx.message.staticAccountKeys[i].toBuffer()]);
+       return verifySignature(null,message,createPublicKey({key:der,format:'der',type:'spki'}),sig);
+     }),'Invalid signed transaction.');
      return res.json({signature:await rpc.sendRawTransaction(raw,{skipPreflight:false,maxRetries:3})});
    }
  }else if(req.method==='GET'){
