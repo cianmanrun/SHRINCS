@@ -351,6 +351,8 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 }
 </style>
 <link rel="stylesheet" href="/SHRINCS/assets/desk.css">
+<link rel="stylesheet" href="/SHRINCS/assets/coin-view.css">
+<script src="/SHRINCS/assets/coin-view.js"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -386,7 +388,7 @@ const J = async (u, o) => {
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
-    const version = file === 'launches' ? '?v=53716cf0b098' : '';
+    const version = file === 'launches' ? '?v=1a747e7a191f' : '';
     const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};
@@ -604,7 +606,7 @@ function paintCoins(){
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
   if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
-  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}${c.network==='devnet' ? ' · Devnet' : ''}</div></a>`).join('')+'</div>';
+  el.innerHTML='<div class="grid">'+rows.map(c=>SatGlyphCoin.card(c,'./coin/'+encodeURIComponent(c.mint)+'/','/coin/'+c.mint)).join('')+'</div>';
 }
 function paintLive(){
   const el=$('#live'); if(!el)return;
@@ -764,10 +766,11 @@ async function exportPlan(){
 }
 /* ---------------- coin page ---------------- */
 async function viewCoin(app,mint){
+  app.innerHTML='<section class="pg"><div class="ph" role="status">Loading issuance record…</div></section>';
   const c=await J('/api/coin?mint='+encodeURIComponent(mint));
   if(path()!=='/coin/'+mint) return;
   if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
-  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance${c.network==='devnet' ? ' · Solana Devnet' : ''}</h3><p>${esc(c.description)}</p><a class="bt" href="https://solscan.io/tx/${encodeURIComponent(c.launchTx)}${c.network==='devnet' ? '?cluster=devnet' : ''}">View confirmation</a></div></div></section>`;
+  SatGlyphCoin.detail(app,c,copy);
 }
 /* ---------------- docs ---------------- */
 function viewDocs(app){
