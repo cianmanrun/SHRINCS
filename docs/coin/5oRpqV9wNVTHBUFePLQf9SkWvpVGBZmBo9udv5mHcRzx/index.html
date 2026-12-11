@@ -375,7 +375,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
 <script src="/SHRINCS/assets/wallet.js?v=mainnet-1"></script>
-<script src="/SHRINCS/assets/issuance.js?v=launch-2"></script>
+<script src="/SHRINCS/assets/issuance.js?v=launch-3"></script>
 
 <script>
 (() => {
@@ -391,7 +391,7 @@ const J = async (u, o) => {
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
-    const version = file === 'launches' ? '?v=ecfcda9fafba' : '';
+    const version = file === 'launches' ? '?v=445c5ebf98ca' : '';
     const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};

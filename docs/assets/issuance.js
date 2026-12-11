@@ -43,6 +43,7 @@ window.SatGlyph = (() => {
       if(s?.mint)lines.push('Mint '+s.mint);
       if(s?.record)lines.push('Artwork finalized on Solana.');
       if(s?.swap)lines.push('WBTC conversion finalized.');
+      if(preview?.indicativeWBTC)lines.push('First buy budget '+sol(s.draft.firstBuyLamports)+' SOL · current conversion quote '+wbtc(preview.indicativeWBTC)+' WBTC minimum. Review a fresh quote after publishing the artwork.');
       if(preview?.minimumWBTC)lines.push('Convert '+sol(s.draft.firstBuyLamports)+' SOL · minimum '+wbtc(preview.minimumWBTC)+' WBTC (0.5% slippage).','Includes '+sol(preview.conversionRent)+' SOL rent for the duplicate-conversion guard.');
       if(preview?.maxWBTC)lines.push('First buy · spend at most '+wbtc(preview.maxWBTC)+' WBTC for '+(Number(preview.tokenUnits)/1e6).toLocaleString('en-US',{maximumFractionDigits:6})+' '+s.draft.symbol+'.');
       if(preview)lines.push('Network fee '+sol(preview.fee)+' SOL','Estimated total wallet debit '+sol(preview.estimatedDebit)+' SOL (including fee).');

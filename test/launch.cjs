@@ -71,10 +71,12 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
 
   assert.equal((await request('coin',{tx:record})).code,400);
   const zero=await request('prepare',{}, {stage:'art',owner,draft:{...draft,firstBuyLamports:0}});assert.equal(zero.data.mint,art.data.mint);
+  const fb=require('../lib/first-buy');
+  t.mock.method(fb,'quote',async()=>({otherAmountThreshold:'1250'}));
   const positive=await request('prepare',{}, {stage:'art',owner,draft:{...draft,firstBuyLamports:10000000}});
   assert.notEqual(positive.data.mint,art.data.mint);
   const secondRecord=await send(positive.data);
-  const fb=require('../lib/first-buy'),userQuote='1250',swapSig=bs58.encode(crypto.randomBytes(64));
+  const userQuote='1250',swapSig=bs58.encode(crypto.randomBytes(64));
   let settled=null;
   t.mock.method(fb,'receipt',async()=>settled);
   assert.equal((await request('prepare',{}, {stage:'issue',owner,record:secondRecord})).code,400);

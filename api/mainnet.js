@@ -108,6 +108,11 @@ async function prepare(body){
      instruction('SGI1:'+body.record,[marker]));
    signers=[mint,marker];
  }else{
+   if(d.firstBuyLamports){
+     const [quote,balance]=await Promise.all([firstBuy.quote(d.firstBuyLamports),rpc.getBalance(payer)]);
+     requireValue(balance>d.firstBuyLamports,'Keep enough SOL for the first buy, fees and account rent.');
+     extra.indicativeWBTC=quote.otherAmountThreshold;
+   }
    const marker=key('mainnet-art-v1');
    const packed=deflateRawSync(JSON.stringify(d)).toString('base64url');
    tx.add(ComputeBudgetProgram.setComputeUnitLimit({units:1000000}),instruction('SG1:'+packed,[marker]));signers=[marker];
@@ -195,12 +200,20 @@ function png(pixels){
  }
  return PNG.sync.write(image);
 }
+const indexedArt=new Map(require('../data/launches.json').coins.filter(c=>c.origin==='SatGlyph' && c.network==='mainnet' && typeof c.x==='string').map(c=>[c.record,c]));
+function outputArtwork(res,req,op,d,origin){
+     const versioned=op==='image' && req.query.v==='2';
+     res.setHeader('Cache-Control',versioned?'public, max-age=31536000, immutable':'public, max-age=0, must-revalidate');
+     if(op==='image'){res.setHeader('Content-Type','image/png');return res.send(png(d.pixels));}
+     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:imageUrl(origin),showName:true,...(d.x?{twitter:d.x}:{}),properties:{satglyph:{version:1,pixels:d.pixels,record:origin}}});
+}
 module.exports=async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Cache-Control','no-store');
  if(req.method==='OPTIONS')return res.status(204).end();
  try{
- await ensureMainnet();
  const {op,record,tx}=req.query;
+ if(req.method==='GET' && (op==='meta' || op==='image') && !req.query.loc && indexedArt.has(record))return outputArtwork(res,req,op,indexedArt.get(record),record);
+ await ensureMainnet();
  if(req.method==='POST'){
    const body=req.body||{};
    if(op==='prepare')return res.json(await prepare(body));
@@ -235,10 +248,7 @@ module.exports=async(req,res)=>{
    if(op==='meta' || op==='image'){
      const origin=req.query.loc?await resolveLocator(req.query.loc):record;
      const d=await readDraft(origin);
-     const versioned=op==='image' && req.query.v==='2';
-     res.setHeader('Cache-Control',versioned?'public, max-age=31536000, immutable':'public, max-age=0, must-revalidate');
-     if(op==='image'){res.setHeader('Content-Type','image/png');return res.send(png(d.pixels));}
-     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:imageUrl(origin),showName:true,...(d.x?{twitter:d.x}:{}),properties:{satglyph:{version:1,pixels:d.pixels,record:origin}}});
+     return outputArtwork(res,req,op,d,origin);
    }
    if(op==='byMint'){
      const address=req.query.mint;
