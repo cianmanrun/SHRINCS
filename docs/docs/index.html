@@ -349,7 +349,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 }
-</style>
+[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="/SHRINCS/assets/desk.css">
 </head>
 <body>
@@ -371,6 +371,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
 <script src="/SHRINCS/assets/wallet.js"></script>
+<script src="/SHRINCS/assets/issuance.js"></script>
 
 <script>
 (() => {
@@ -511,7 +512,7 @@ const painted = () => (state.coins || []).filter(c => (c.paint || {}).status ===
 /* ---------------- routing ---------------- */
 const path = () => location.pathname.slice(8).replace(/\/+$/, '') || '/';
 function go(p, sec){
-  const same = p === path();
+  const same = p === path() && !location.search;
   if (!same) history.pushState({}, '', '/SHRINCS' + p);
   $('#drawer').classList.remove('open');
   if (!(same && sec)){ render(); window.scrollTo({top: 0, behavior: 'instant'}); }
@@ -526,7 +527,8 @@ function render(){
   fx.forEach(f => { try { f(); } catch (e) {} }); fx = [];
   const p = path(), app = $('#app');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === p && !a.dataset.sec));
-  if (p === '/') viewHome(app);
+  if (p === '/' && new URLSearchParams(location.search).has('launch')) viewCoin(app,new URLSearchParams(location.search).get('launch'));
+  else if (p === '/') viewHome(app);
   else if (p === '/launch') viewLaunch(app);
   else if (p === '/docs') viewDocs(app);
   else if (p.startsWith('/coin/')) viewCoin(app, p.slice(6));
@@ -536,10 +538,17 @@ function render(){
 
 /* ---------------- data ---------------- */
 async function loadCfg(){ state.cfg = await J('/api/config'); }
-async function loadCoins(){
-  const res=await J('/api/launches');
-  if(Array.isArray(res.coins)) state.coins=res.coins.filter(c=>c.origin==='SatGlyph' && c.launchTx);
-  if(path()==='/'){paintCoins();paintLive();}
+async function loadCoins(more=false){
+  if(state.loading || (more && !state.next)) return;
+  state.loading=true;
+  try{
+    const page=await SatGlyph.api('launches',more?{before:state.next}:{});
+    const rows=more?[...(state.coins||[]),...page.coins]:page.coins;
+    state.coins=Array.from(new Map(rows.map(c=>[c.launchTx,c])).values());
+    state.next=page.next;state.listError='';
+    if(more)state.paginated=true;
+  }catch(e){state.listError='Devnet records could not be loaded.';}
+  finally{state.loading=false;paintCoins();paintLive();}
 }
 /* ---------------- home ---------------- */
 function viewHome(app){
@@ -554,12 +563,12 @@ function viewHome(app){
   </section>
 
   <section class="sec" id="coins"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Confirmed SatGlyph launches appear here.</p></div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Finalized SatGlyph launches on Solana Devnet appear here.</p></div>
     <div class="cbar" data-r style="--d:160">
       <span>SatGlyph launches</span>
       <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ticker or mint" value="${esc(state.q)}" aria-label="Search coins" spellcheck="false"></label>
     </div>
-    <div id="clist"></div>
+    <div id="clist"></div><button type="button" class="bt sm ol" id="board-more" hidden>Load more</button>
   </div></section>
 
   <section class="sec" id="how"><div class="wrap">
@@ -594,19 +603,22 @@ function viewHome(app){
   <section class="cta"><h2 class="h2" data-r>${lines('Compile it.|<span style="color:var(--btc)">Inspect it.</span>')}</h2><p class="sub" data-r style="--d:150">Download the row plan and fingerprint directly from your browser.</p>
     <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
   let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
+  $('#board-more').onclick=()=>loadCoins(!state.listError && !!state.next);
+  if(!state.coins)loadCoins();
   paintCoins(); paintLive(); hero(); stepArt(); demo(); counters();
 }
 
 function paintCoins(){
   const el=$('#clist'); if(!el) return;
-  if(!state.coins){el.textContent='Loading launches…'; return;}
+  const more=$('#board-more');more.hidden=!state.next && !state.listError;more.textContent=state.listError?'Retry loading projects':'Load more';
+  if(!state.coins){el.textContent=state.listError || 'Loading launches…';return;}
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
-  if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
-  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
+  if(!rows.length){el.innerHTML=state.coins.length || state.next ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
+  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" href="?launch=${encodeURIComponent(c.launchTx)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
 }
 function paintLive(){
-  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>Confirmed SatGlyph launches</span></div>';
+  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>'+(state.next?'Confirmed launches loaded':'Confirmed SatGlyph launches')+'</span></div>';
 }
 /* ---------------- hero ---------------- */
 /* the interference field: a lattice of tiles lit by two coherent sources, the fringes drift slowly */
@@ -704,23 +716,25 @@ function counters(){
 function viewLaunch(app){
   const W = state.wiz;
   app.innerHTML = `<section class="pg"><div class="wrap">
-    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Compile a new artwork or attach an existing mint. Export your plan locally. Network issuance is pending.</p></div>
+    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Compile your artwork and launch a token on pump.fun with your Solana Devnet wallet. You can also export the pixel plan.</p></div>
     <div class="lay">
       <div>
         <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview uses the same fee palette as the plan replay.</p>
           <div class="drop" id="drop"><div class="pv" id="pv" style="${W.image ? `background-image:url(${W.image})` : ''}">${W.image ? '' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}</div><div><b>${W.image ? 'Replace the logo' : 'Add a logo'}</b><span>Square works best, bold shapes paint best. PNG, JPG, GIF or WebP, up to 15 MB. Drop it here or click.</span></div><input type="file" id="file" accept="image/*" class="off"></div>
           <div class="r2"><div class="fl"><label for="f-name">Name</label><input class="fi" id="f-name" maxlength="32" placeholder="Satoshi's Cat" value="${esc(W.name)}"></div>
             <div class="fl"><label for="f-symbol">Ticker</label><input class="fi mn" id="f-symbol" maxlength="10" placeholder="SCAT" value="${esc(W.symbol)}"></div></div>
-          <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" maxlength="500" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea></div>
+          <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" maxlength="280" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea></div>
           <div class="r2"><div class="fl"><label for="f-x">X link <i>optional</i></label><input class="fi" id="f-x" placeholder="https://x.com/…" value="${esc(W.x)}"></div>
-            <div class="fl"><label for="f-firstBuy">Existing mint <i>optional</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
+            <div class="fl"><label for="f-firstBuy">Existing mint <i>export only</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
         </div>
         <div class="box" data-r style="--d:240"><h3>Artwork fingerprint</h3><p>The studio hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. Titles and tickers remain descriptive metadata.</p></div>
       </div>
       <div class="side" data-r style="--d:300">
         <div class="prev" id="prev"></div>
         <div class="box" style="margin:0"><div class="kv" id="sum"></div>
-          <button class="bt lg fw gd" id="go" type="button" style="margin-top:18px"></button>
+          <div id="issuance"><p class="nt">Solana Devnet · Two wallet signatures. The first publishes your artwork, title and story permanently. The second creates your pump.fun token with no initial buy. Each step costs SOL and shows its estimate before signing.</p>
+          <div data-details role="status" aria-live="polite" style="overflow-wrap:anywhere"></div><button class="bt lg fw gd" data-action type="button">Review devnet launch</button><button class="bt sm ol" data-reset type="button" hidden>Discard local draft</button><details><summary>Resume from an artwork transaction</summary><label class="fl">Finalized artwork signature<input class="fi" data-record spellcheck="false" autocomplete="off"></label><button class="bt sm ol" type="button" data-recover>Recover launch</button></details></div>
+          <button class="bt sm fw ol" id="go" type="button" style="margin-top:18px"></button>
           <p class="nt">The file is created in your browser. Only confirmed issuance creates a public launch record.</p>
           <div class="log ${state.log.length ? '' : 'off'}" id="log">${state.log.map(([m, c]) => `<div class="${c}">${esc(m)}</div>`).join('')}</div></div>
       </div>
@@ -736,6 +750,14 @@ function viewLaunch(app){
   $('#f-symbol').addEventListener('input', e => { W.symbol = e.target.value.replace(/[^A-Za-z0-9]/g, ''); e.target.value = W.symbol; paintPrev(); });
   $('#go').addEventListener('click', exportPlan);
   paintPrev(); paintBtn();
+  onStop(SatGlyph.mount($('#issuance'),()=>{
+    if(W.firstBuy.trim())throw Error('Clear the existing mint to create a new token.');
+    return {name:W.name.trim(),symbol:W.symbol.trim(),description:W.description.trim(),x:W.x.trim(),pixels:W.lv?artString(W.lv):''};
+  },draft=>{
+    for(const k of ['name','symbol','description','x']){W[k]=draft[k];$('#f-'+k).value=W[k];}
+    W.firstBuy='';$('#f-firstBuy').value='';W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
+    $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();$('#drop b').textContent='Replace the logo';paintPrev();
+  }));
 }
 /* the right column shows the block the coin will become, as the logo is added */
 function paintPrev(){
@@ -743,7 +765,7 @@ function paintPrev(){
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
   const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
-  $('#sum').innerHTML='<div><span>Plan mode</span><span>Offline compilation</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
+  $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana Devnet</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
 function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
 async function exportPlan(){
@@ -760,10 +782,11 @@ async function exportPlan(){
 }
 /* ---------------- coin page ---------------- */
 async function viewCoin(app,mint){
-  const c=await J('/api/coin?mint='+encodeURIComponent(mint));
-  if(path()!=='/coin/'+mint) return;
+  app.innerHTML='<section class="pg"><div class="ph">Checking issuance on Solana Devnet…</div></section>';
+  let c={};try{c=await SatGlyph.api('coin',{tx:mint});}catch{}
+  if(new URLSearchParams(location.search).get('launch')!==mint && path()!=='/coin/'+mint)return;
   if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
-  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance</h3><p>${esc(c.description)}</p><a class="bt" href="https://solscan.io/tx/${encodeURIComponent(c.launchTx)}">View confirmation</a></div></div></section>`;
+  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance</h3><p>${esc(c.description)}</p><a class="bt" href="https://explorer.solana.com/tx/${encodeURIComponent(c.launchTx)}?cluster=devnet">Issuance transaction</a> <a class="bt ol" href="https://explorer.solana.com/tx/${encodeURIComponent(c.record)}?cluster=devnet">Artwork transaction</a> <a class="bt ol" href="https://explorer.solana.com/address/${encodeURIComponent(c.mint)}?cluster=devnet">View devnet mint</a></div></div></section>`;
 }
 /* ---------------- docs ---------------- */
 function viewDocs(app){
@@ -780,9 +803,9 @@ function viewDocs(app){
 <details><summary>What can I inspect in the preview?</summary><div><p>The replay walks through the SatGlyph logo plan. Select a painted tile to read its row, column and target fee rate.</p></div></details>
 <details><summary>How do I check a downloaded file?</summary><div><p>Run <code>node verify.cjs your-plan.json</code> using the verifier in the SatGlyph repository. It recalculates the artwork fingerprint from the exported fields.</p></div></details>
 <details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
-<details><summary>What appears on the launch board?</summary><div><p>Only confirmed SatGlyph issuance records belong in the SatGlyph collection.</p></div></details>
-<details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Hosted voting and network submission are future features.</p></div></details>
-<details><summary>What can I do today?</summary><div><p>Export a local plan without connecting a wallet. Preview the SatGlyph logo plan and inspect its pixels. The header links to the official X account. The CA will appear there when published.</p></div></details>
+<details><summary>What appears on the launch board?</summary><div><p>The board reads finalized Solana transactions and checks the SatGlyph issuance marker, artwork record and pump.fun creation instruction before listing a token.</p></div></details>
+<details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Community voting takes place outside the studio.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Connect a Solana Devnet wallet to publish the artwork and create a pump.fun token in two separately approved transactions. The first fee is spent even if you stop before creation. Your browser saves each signed step so you can resume with the same wallet. Bitcoin block painting is a separate planned operation. You can also export a local plan. Preview the SatGlyph logo plan and inspect its pixels. The header links to the official X account. The CA will appear there when published.</p></div></details>
     </div></div></section>`;
 }
 
@@ -812,12 +835,12 @@ function setCa(ca){
   const cfg = loadCfg();
   await loadDemo();
   if (needsCfg) await cfg;
-  render(); document.body.classList.add('booted'); loadCoins();
+  render(); document.body.classList.add('booted');
   await cfg;
   const b = (state.cfg || {}).brand || {};
   setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
   const poll = (state.cfg || {}).poll || {};
-  setInterval(() => { if (!document.hidden && path() === '/') loadCoins(); }, poll.coins_ms || 12000);
+  setInterval(() => { if (!document.hidden && path() === '/' && !location.search && !state.paginated) loadCoins(); }, 60000);
 })();
 })();
 </script>

@@ -8,11 +8,12 @@
   function sync(wallet, accounts) {
     unsubscribe?.();
     unsubscribe = undefined;
-    const account = accounts.find(a => a.chains.some(c => c.startsWith('solana:')));
+    const account = accounts.find(a => a.chains.includes('solana:devnet'));
     active = account ? wallet : null;
     address = account?.address || '';
     trigger.textContent = address ? address.slice(0,4)+'…'+address.slice(-4) : 'Connect wallet';
-    trigger.title = address || 'Connect a Solana wallet';
+    trigger.title = address || 'Connect a Solana Devnet wallet';
+    window.dispatchEvent(new Event('satglyph-account'));
     if(active) unsubscribe = wallet.features['standard:events']?.on('change', changes => {
       if(changes.accounts) {sync(wallet, changes.accounts); render();}
     });
@@ -39,15 +40,27 @@
       });
       return;
     }
-    if(update) status.textContent=wallets.size?'Choose a Solana wallet.':'Open this site in a Solana wallet browser or install a compatible wallet extension.';
+    if(update) status.textContent=wallets.size?'Choose a Solana wallet.':'Open this site in a Solana Devnet wallet browser or install a compatible wallet extension.';
     for(const w of wallets) option(w.name,async()=>{
       const {accounts}=await w.features['standard:connect'].connect();
       sync(w,accounts);
       if(!active) throw Error('No Solana account');
     });
   }
+  window.satGlyphWallet = {
+    get address(){return address;},
+    connect(){trigger.click();},
+    async sign(transaction, owner){
+      const account=active?.accounts.find(a=>a.address===owner && a.chains.includes('solana:devnet'));
+      if(!account || address!==owner) throw Error('Reconnect the wallet shown in the review.');
+      const feature=active.features['solana:signTransaction'];
+      if(!feature) throw Error('Choose a wallet that supports Solana transaction signing.');
+      const [result]=await feature.signTransaction({account,chain:'solana:devnet',transaction});
+      return result.signedTransaction;
+    }
+  };
   const registry = {register(...items) {
-    items.filter(w=>w.chains?.some(c=>c.startsWith('solana:')) && w.features?.['standard:connect']).forEach(w=>wallets.add(w));
+    items.filter(w=>w.chains?.some(c=>c==='solana:devnet') && w.features?.['standard:connect']).forEach(w=>wallets.add(w));
     if(dialog.open && !busy) render();
     return ()=>{items.forEach(w=>wallets.delete(w));if(dialog.open && !busy)render();};
   }};

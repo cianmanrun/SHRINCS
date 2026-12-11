@@ -1,0 +1,54 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const {Connection, Keypair, Transaction} = require('@solana/web3.js');
+const bs58 = require('bs58').default;
+const {PNG} = require('pngjs');
+process.env.SATGLYPH_SEED = crypto.randomBytes(32).toString('hex');
+const handler = require('../api/launch');
+
+function request(op, params={}, body){
+  const response={code:200,setHeader(){},status(code){this.code=code;return this;},json(data){return {code:this.code,data};},send(data){return this.json(data);}};
+  return handler({method:body?'POST':'GET',query:{...params,op},body},response);
+}
+
+test('two wallet signatures, token receipt, metadata, image and finalized board',async t=>{
+  const ledger=new Map(),publicKey=Keypair.generate().publicKey, wallet=Keypair.generate(), owner=wallet.publicKey.toBase58();
+  const mock=(method,fn)=>t.mock.method(Connection.prototype,method,fn);
+  mock('getGenesisHash',async()=>'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG');
+  mock('getLatestBlockhash',async()=>({blockhash:publicKey.toBase58(),lastValidBlockHeight:100}));
+  mock('getFeeForMessage',async()=>({value:15000}));
+  mock('getBalance',async()=>2e8);
+  mock('simulateTransaction',async()=>({value:{err:null,accounts:[{lamports:1.9e8}]}}));
+  mock('getParsedTransaction',async id=>ledger.get(id));
+  mock('getAccountInfo',async()=>null);
+  mock('getSignaturesForAddress',async()=>[...ledger].map(([signature,record])=>({signature,err:null,memo:record.transaction.message.instructions.at(-1).parsed})));
+  mock('sendRawTransaction',async bytes=>{
+    const tx=Transaction.from(bytes), msg=tx.compileMessage(), id=bs58.encode(tx.signature);
+    const instructions=tx.instructions.map(ix=>ix.programId.toBase58().startsWith('MemoSq')?{programId:ix.programId,parsed:ix.data.toString()}:{programId:ix.programId,accounts:ix.keys.map(k=>k.pubkey),data:bs58.encode(ix.data)});
+    ledger.set(id,{meta:{err:null},blockTime:1700000000,transaction:{message:{instructions,accountKeys:msg.accountKeys.map((pubkey,i)=>({pubkey,signer:i<msg.header.numRequiredSignatures}))}}});
+    return id;
+  });
+  async function send(prepared){
+    const tx=Transaction.from(Buffer.from(prepared.wire,'base64'));
+    assert.equal(tx.verifySignatures(),false);tx.partialSign(wallet);assert.equal(tx.verifySignatures(),true);
+    const wire=tx.serialize().toString('base64');
+    const invalid=await request('send',{}, {wire,permit:'00'.repeat(32)});assert.equal(invalid.code,400);
+    const result=await request('send',{}, {wire,permit:prepared.permit});assert.equal(result.code,200);return result.data.signature;
+  }
+  const draft={owner,name:'QA glyph',symbol:'QA',description:'Test artwork',pixels:'01'.repeat(220)+'i',nonce:'1'.repeat(32),x:''};
+  const invalid=await request('prepare',{}, {stage:'art',owner,draft:{...draft,symbol:null}});assert.equal(invalid.code,400);
+  const art=await request('prepare',{}, {stage:'art',owner,draft});
+  assert.equal(art.code,200);const record=await send(art.data);
+  assert.deepEqual((await request('launches')).data.coins,[]);
+  const recovered=await request('recover',{record});assert.equal(recovered.data.draft.owner,owner);assert.equal(recovered.data.mint,art.data.mint);
+  const wrong=await request('prepare',{}, {stage:'issue',owner:publicKey.toBase58(),record});assert.equal(wrong.code,400);
+  const issue=await request('prepare',{}, {stage:'issue',owner,record});assert.equal(issue.code,200);
+  assert.equal(issue.data.mint,art.data.mint);
+  const tx=await send(issue.data), coin=await request('coin',{tx});
+  assert.equal(coin.code,200);assert.equal(coin.data.launchTx,tx);assert.equal(coin.data.record,record);
+  assert.equal(coin.data.mint,art.data.mint);assert.deepEqual((await request('launches')).data.coins,[coin.data]);
+  const meta=(await request('meta',{record})).data;assert.equal(meta.properties.satglyph.pixels,draft.pixels);
+  const image=PNG.sync.read((await request('image',{record})).data);assert.equal(image.width,525);assert.equal(image.height,525);
+  assert.equal((await request('coin',{tx:record})).code,400);
+});

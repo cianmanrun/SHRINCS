@@ -1,6 +1,8 @@
-SatGlyph
+SatGlyph Devnet
 
-start.bat 启动本地预览。/launch 为工作室，/docs 为文档。
-通过 node verify.cjs plan.json 验证导出作品的指纹。
-官方 X 与 CA 配置在 data/config.json。已确认的 SatGlyph 发行写入 data/launches.json 和对应详情。
-运行 python build_pages.py 生成 GitHub Pages 页面。
+测试站 https://satglyph-launch.vercel.app/launch
+用户使用支持 Wallet Standard 和 solana:signTransaction 的 Devnet 钱包签名。第一笔 Memo 保存作品，第二笔使用 pump.fun create_v2 创建 Token-2022 代币。每步分别显示预估费用与总支出。作品已确认后可在原浏览器用同一钱包继续发行。
+项目板从 Devnet 链上验证发行签名、程序指令与作品记录。详情、元数据及图像依赖保留历史交易的 Devnet RPC。Devnet 重置可能清除历史。
+工作室保留离线导出。运行 node verify.cjs plan.json 可复核作品指纹。Bitcoin 区块绘制是计划预览。
+data/config.json 保存官方 X 与 CA。网站样式和页面在 site/。python build_pages.py 生成仓库 Pages 快照。Vercel 使用 node build-devnet.cjs 构建测试站。
+API 环境需要长期保留同一个 SATGLYPH_SEED，仅存服务端。更换会改变项目归属和铸币派生，测试记录将无法按原密钥验证。SOLANA_RPC_URL 可指向保留历史的 Devnet RPC，API 会检查创世哈希。正式发布前应规划独立的主网域名、密钥、索引及数据保留，禁止将已有 Devnet 元数据地址改指主网。

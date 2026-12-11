@@ -1,0 +1,14 @@
+{
+  "outputDirectory": "public",
+  "buildCommand": "node build-devnet.cjs",
+  "rewrites": [
+    {
+      "source": "/launch",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/docs",
+      "destination": "/index.html"
+    }
+  ]
+}
