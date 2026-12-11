@@ -61,14 +61,15 @@ body{font:13px/1.5 var(--sans);letter-spacing:0}
 
 body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:72px 20px 36px}
-.hero-wordmark{position:relative;display:grid;place-items:center;width:min(100%,1100px);height:clamp(160px,23vw,295px);margin:0 auto 12px}
+.hero-wordmark{position:relative;display:grid;place-items:center;width:min(82vw,790px);height:clamp(138px,17vw,200px);margin:0 auto 8px}
 .hero-wordmark canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero-wordmark span{font:bold clamp(52px,11vw,165px)/1 Arial,sans-serif;letter-spacing:-.045em;color:var(--fg)}
 .hero-wordmark.ready span{visibility:hidden}
 .hero .h1,.hero .lede,.hero .acts{align-self:center}
+.hero .h1{max-width:100%;font-size:clamp(26px,3.3vw,48px);line-height:1.05;text-wrap:balance}
 .hero .acts{justify-content:center}
 @media(max-width:700px){
   .hero{padding:65px 12px 28px}
-  .hero-wordmark{height:clamp(118px,30vw,180px);margin-bottom:12px}
+  .hero-wordmark{height:clamp(94px,25vw,145px);margin-bottom:8px}
   .hero .lede,.hero .acts{margin-top:12px}
 }
