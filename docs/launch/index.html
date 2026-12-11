@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SatGlyph · Draw with transactions</title>
-<meta name="description" content="Compile block artwork and replay the transactions behind each pixel on SHRINCSnet signet.">
+<meta name="description" content="Compile artwork into a pixel plan and verify its fingerprint.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SatGlyph · Draw with transactions">
-<meta property="og:description" content="Compile block artwork and replay the transactions behind each pixel on SHRINCSnet signet.">
+<meta property="og:description" content="Compile artwork into a pixel plan and verify its fingerprint.">
 <meta property="og:url" content="https://cianmanrun.github.io/SHRINCS/">
 <meta property="og:image" content="/SHRINCS/assets/card.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 
 
 <link href="/SHRINCS/assets/fonts.css" rel="stylesheet">
-<script src="/SHRINCS/assets/blockart.js"></script><script src="/SHRINCS/assets/verify.js"></script>
+<script src="/SHRINCS/assets/blockart.js"></script>
 <style>
 :root{
   --bg:#000;--fg:#fff;--mute:#8b8b90;--dim:#55555a;--line:rgba(255,255,255,.09);--card:#0c0c0d;--card2:#131315;
@@ -361,12 +361,12 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <main id="app"></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-g">
-    <div><h5>SatGlyph</h5><p>A studio for compiling artwork and reading the transactions behind the pixels on SHRINCSnet, a Bitcoin signet.</p></div>
+    <div><h5>SatGlyph</h5><p>A studio for compiling artwork, inspecting pixels and verifying SatGlyph plans.</p></div>
     <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Open studio</a><a data-go="/docs">Docs</a></div>
     <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
-    <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a href="https://mempool.shrincsnet.com" target="_blank" rel="noopener">SHRINCSnet explorer</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
+    <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
   </div>
-  <div class="ft-b"><span>© 2026 SatGlyph. Independent, not affiliated with SHRINCSnet, pump.fun or Solana.</span><span id="ft-ca">CA · TBA</span></div>
+  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca">CA · TBA</span></div>
 </div></footer>
 
 <script>
@@ -378,10 +378,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const short = a => a ? a.slice(0, 4) + '…' + a.slice(-4) : '';
 const J = async (u, o) => {
   const api = new URL(u, location.origin);
-  const files = {'/api/launches':'launches', '/api/config':'config', '/api/coins':'coins', '/api/stats':'stats'};
+  const files = {'/api/launches':'launches', '/api/config':'config'};
   let file = files[api.pathname];
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
-  if (!file || o?.method === 'POST') return {status:503, error:'This archive is read-only.'};
+  if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
     const response = await fetch('/SHRINCS/data/' + file + '.json');
     if (!response.ok) return {status:response.status};
@@ -398,7 +398,7 @@ const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 const readUrl = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => no(new Error('the image could not be read')); i.src = src; });
-/* the coin's image as SHRINCS hosts it: at most 512 px, WebP (JPEG where the browser cannot write WebP). A small GIF stays as it is. */
+/* the coin's image prepared for the studio: at most 512 px, WebP (JPEG where the browser cannot write WebP). A small GIF stays as it is. */
 async function coinImage(f){
   const src = await readUrl(f);
   if (f.type === 'image/gif' && f.size <= 600_000) return src;
@@ -492,7 +492,7 @@ function thumb(art, px = 172){
   const k = art + px; if (thumbs.has(k)) return thumbs.get(k);
   const c = document.createElement('canvas'); c.width = c.height = px; drawArt(c, artLevels(art)); const u = c.toDataURL(); thumbs.set(k, u); return u;
 }
-/* the demo picture before any coin is painted: the SHRINCS logo, quantized the way the paint desk does it
+/* the demo picture before any coin is painted: the SatGlyph logo, quantized the way the paint desk does it
    (the ₿ glyph only if the logo cannot be read) */
 const DEMO = {lv: null};
 const demoLevels = () => DEMO.lv || (DEMO.lv = glyphArt('₿'));
@@ -503,9 +503,6 @@ const state = {launches: [], cfg: null, coins: null, stats: null, q: '', tab: 'n
 function fresh(){ return {name: '', symbol: '', description: '', x: '', image: null, firstBuy: '', lv: null}; }
 const crPct = () => +((((state.cfg || {}).zec || {}).creator_fee_bps || 100) / 100).toFixed(2);
 const paintSol = () => +(((state.cfg || {}).fees || {}).seal_sol || 0);
-const sn = () => (state.cfg || {}).shrincsnet || {};
-const blockUrl = h => (sn().block_url || 'https://mempool.shrincsnet.com/block/{hash}').replace('{hash}', h);
-const txUrl = t => (sn().tx_url || 'https://mempool.shrincsnet.com/tx/{txid}').replace('{txid}', t);
 const painted = () => (state.coins || []).filter(c => (c.paint || {}).status === 'painted' && (c.paint || {}).art);
 
 /* ---------------- routing ---------------- */
@@ -536,26 +533,28 @@ function render(){
 
 /* ---------------- data ---------------- */
 async function loadCfg(){ state.cfg = await J('/api/config'); }
-async function loadCoins(){ const [d, current] = await Promise.all([J('/api/coins'), J('/api/launches')]); const launchChanged = current.coins && JSON.stringify(state.launches) !== JSON.stringify(current.coins); if (current.coins) state.launches = current.coins; if (d.coins){ const sig = c => JSON.stringify((c || []).map(x => x.mint + JSON.stringify(x.paint || {}) + ((x.market || {}).usd_market_cap || 0))); const changed = launchChanged || !state.coins || sig(state.coins) !== sig(d.coins); state.coins = d.coins; if (changed && path() === '/') paintCoins(); } else if (!state.coins){ state.coins = []; if (path() === '/') paintCoins(); } }
-async function loadStats(){ const d = await J('/api/stats'); if (d.coins != null){ state.stats = d; if (path() === '/') paintLive(); } }
-
+async function loadCoins(){
+  const res=await J('/api/launches');
+  if(Array.isArray(res.coins)) state.coins=res.coins.filter(c=>c.origin==='SatGlyph' && c.launchTx);
+  if(path()==='/'){paintCoins();paintLive();}
+}
 /* ---------------- home ---------------- */
 function viewHome(app){
   app.innerHTML = `
   <section class="hero" id="hero">
     <canvas id="field" aria-hidden="true"></canvas>
-    <div class="blockw" data-r><canvas id="hblock" aria-label="A coin's logo painted into a SHRINCSnet block"></canvas><i class="cube"></i><i class="cube b"></i>
+    <div class="blockw" data-r><canvas id="hblock" aria-label="SatGlyph artwork preview"></canvas><i class="cube"></i><i class="cube b"></i>
       <div class="blabel"><span id="hb-l">block <b>…</b></span><span id="hb-r" class="qs">superposition</span></div></div>
     <h1 class="h1" data-r style="--d:200">${lines('Draw with transactions.|<span class="g">Verify every pixel.</span>', 300, 120)}</h1>
-    <p class="lede" data-r style="--d:650">Turn artwork into a 21 × 21 transaction plan. Compile your own glyph or replay a recorded block to inspect the transaction behind each pixel.</p>
+    <p class="lede" data-r style="--d:650">Turn artwork into a 21 × 21 transaction plan. Compile your glyph or play through the SatGlyph logo plan one pixel at a time.</p>
     <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Open studio</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
     <div class="scrollcue" aria-hidden="true"></div>
   </section>
 
   <section class="sec" id="coins" style="padding-top:40px"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Confirmed SatGlyph launches appear here. Open the SHRINCS archive for earlier projects and their original block records.</p></div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Confirmed SatGlyph launches appear here.</p></div>
     <div class="cbar" data-r style="--d:160">
-      <div class="tabs" id="tabs"><button type="button" data-t="new">SatGlyph launches</button><button type="button" data-t="archive">SHRINCS archive</button><button type="button" data-t="painted">Archive · painted</button><button type="button" data-t="queue">Archive · queued</button></div>
+      <span>SatGlyph launches</span>
       <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ticker or mint" value="${esc(state.q)}" aria-label="Search coins" spellcheck="false"></label>
     </div>
     <div id="clist"></div>
@@ -567,22 +566,22 @@ function viewHome(app){
       <div class="st" style="--i:0"><div><div class="n">Artwork</div><h3>Choose the pixels.</h3><p>Upload a square image and give it a title. The studio samples 441 positions and maps their brightness to a fee-rate palette.</p></div><div class="art"><canvas width="84" height="84" data-art="0"></canvas></div></div>
       <div class="st" style="--i:1"><div><div class="n">Compiler</div><h3>Plan each row.</h3><p>Start at the bottom row. Walk left to right through 21 pixels, then add the booster slot. Each plan records the target fee rate for every pixel.</p></div><div class="art"><canvas width="84" height="84" data-art="1"></canvas></div></div>
       <div class="st" style="--i:2"><div><div class="n">Fingerprint</div><h3>Commit to a picture.</h3><p>The dimensions, palette version, target network and exact pixel sequence form the artwork record. The studio hashes its UTF-8 bytes with SHA-256.</p></div><div class="art"><canvas width="84" height="84" data-art="2"></canvas></div></div>
-      <div class="st" style="--i:3"><div><div class="n">Verification</div><h3>Read the result.</h3><p>Replay reference block 811. Compare its recorded fee bands with the target pixels and inspect the transaction that produced each tile.</p></div><div class="art"><canvas width="84" height="84" data-art="3"></canvas></div></div>
+      <div class="st" style="--i:3"><div><div class="n">Verification</div><h3>Read the result.</h3><p>Inspect the row order, pixel positions and target fees before exporting your plan.</p></div><div class="art"><canvas width="84" height="84" data-art="3"></canvas></div></div>
     </div>
   </div></section>
 
   <section class="sec paper" id="block"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one tile.</span>')}</h2><p class="sub" data-r style="--d:150">Reference block 811 from the SHRINCS archive. Replay its recorded transactions, then select a tile to inspect its fee rate and transaction ID.</p></div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one tile.</span>')}</h2><p class="sub" data-r style="--d:150">Watch the compiler lay out the SatGlyph logo row by row. Select a tile to inspect its position and planned fee rate.</p></div>
     <div class="demo" data-r style="--d:200">
-      <div class="demo-h"><span>SHRINCSnet · block <b id="dh">…</b> · <b id="dn">0</b> / 462 transactions</span><button type="button" class="bt sm ol" id="replay">Replay</button></div>
-      <div class="demo-b"><div class="txl" id="txl"></div><div class="dblk"><canvas id="dcv" width="516" height="516"></canvas><div class="blabel"><span id="check-result">Checking reference…</span><span id="dr">row <b>0</b> / 21</span></div></div></div>
+      <div class="demo-h"><span>SatGlyph · <b id="dh">logo plan</b> · <b id="dn">0</b> / 441 pixels</span><button type="button" class="bt sm ol" id="replay">Replay</button></div>
+      <div class="demo-b"><div class="txl" id="txl"></div><div class="dblk"><canvas id="dcv" width="516" height="516"></canvas><div class="blabel"><span id="check-result">Compiler preview</span><span id="dr">row <b>0</b> / 21</span></div></div></div>
     </div>
   </div></section>
 
   <section class="sec paper" style="padding-top:0"><div class="wrap">
     <div class="sh"><h2 class="h2" data-r>${lines('A glyph in numbers.|<span class="g">Down to the pixel.</span>')}</h2></div>
     <div class="nums">
-      <div class="nb" data-r><b data-n="441">0</b><span>pixels in the reference artwork</span></div>
+      <div class="nb" data-r><b data-n="441">0</b><span>pixels per artwork</span></div>
       <div class="nb" data-r style="--d:100"><b data-n="462">0</b><span>transactions paint one logo</span></div>
       <div class="nb" data-r style="--d:200"><b data-n="21">0</b><span>row boosters per plan</span></div>
       <div class="nb" data-r style="--d:300"><b data-n="420">0</b><span>adjacent pixel links in 21 rows</span></div>
@@ -592,44 +591,21 @@ function viewHome(app){
 
   <section class="cta"><h2 class="h2" data-r>${lines('Compile it.|<span style="color:var(--btc)">Inspect it.</span>')}</h2><p class="sub" data-r style="--d:150">Download the row plan and fingerprint directly from your browser.</p>
     <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Open studio</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
-  $$('#tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === state.tab); b.addEventListener('click', () => { state.tab = b.dataset.t; $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); paintCoins(); }); });
   let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
   paintCoins(); paintLive(); hero(); stepArt(); demo(); counters();
 }
 
-function sortCoins(){
-  let rows = (state.tab === 'new' ? state.launches : state.coins || []).slice();
-  const q = state.q.trim().toLowerCase();
-  if (q) rows = rows.filter(c => ((c.name || '') + ' ' + (c.symbol || '') + ' ' + c.mint).toLowerCase().includes(q));
-  if (state.tab === 'top') rows.sort((a, b) => ((b.market || {}).usd_market_cap || 0) - ((a.market || {}).usd_market_cap || 0));
-  if (state.tab === 'painted') rows = rows.filter(c => (c.paint || {}).status === 'painted');
-  if (state.tab === 'queue') rows = rows.filter(c => (c.paint || {}).status !== 'painted').sort((a, b) => ((a.paint || {}).place || 1e9) - ((b.paint || {}).place || 1e9));
-  return rows;
-}
-const BLK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>`;
-const chip = m => { m = m || {}; if (m.status === 'none') return ''; return m.status === 'painted' ? `<span class="chip painted">${BLK}Block ${num(m.height)}</span>` : m.status === 'painting' ? `<span class="chip work">Painting · ${stepNo(m)}/6</span>` : `<span class="chip">${m.place ? 'In line · #' + m.place : 'In line'}</span>`; };
 function paintCoins(){
-  const el = $('#clist'); if (!el) return;
-  if (!state.coins){ el.innerHTML = `<div class="grid">${'<div class="skel"></div>'.repeat(4)}</div>`; return; }
-  const rows = sortCoins();
-  if (!rows.length){
-    if(state.tab === 'new' && !state.launches.length){ el.innerHTML='<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Compile a glyph in the studio or browse earlier projects in the SHRINCS archive.</p><a class="bt gd" data-go="/launch">Open studio</a></div>'; return; }
-    el.innerHTML = state.coins.length ? `<div class="empty"><h3>No match.</h3><p>Nothing fits that search.</p></div>`
-      : `<div class="empty"><h3>The first block is waiting.</h3><p>No project records in this collection.</p><a class="bt gd" data-go="/launch">Open studio</a></div>`;
-    return;
-  }
-  el.innerHTML = `<div class="grid">${rows.map(c => { const m = c.paint || {}, mc = (c.market || {}).usd_market_cap, art = m.art && m.status === 'painted' ? m.art : '';
-    return `<a class="cc ${art ? 'painted' : ''}" data-go="/coin/${esc(c.mint)}">
-      <div class="cc-img"><img src="${esc(c.image || '')}" alt="" loading="lazy" onerror="this.style.opacity=0">${art ? `<img class="px" src="${thumb(art, 344)}" alt=""><img class="tb" src="${thumb(art, 92)}" alt="">` : ''}</div>
-      <div class="cc-t"><div style="min-width:0"><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></div><div class="cc-m">${usd(mc)}<small>mcap</small></div></div>
-      <div class="cc-f">${chip(m)}<span>${ago(c.confirmed_at || c.created_at)}</span></div></a>`; }).join('')}</div>`;
-  heroQueue();
+  const el=$('#clist'); if(!el) return;
+  if(!state.coins){el.textContent='Loading launches…'; return;}
+  const query=state.q.trim().toLowerCase();
+  const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
+  if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Open studio</a></div>';return;}
+  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
 }
 function paintLive(){
-  const el = $('#live'); if (!el) return; const s = state.stats || {}, pd = s.paint_desk || {};
-  el.innerHTML = `<div><b>${num(s.coins ?? 0)}</b><span>SHRINCS archive projects</span></div><div><b>${num(s.painted ?? 0)}</b><span>Archived painted blocks</span></div><div><b>${num(s.queued ?? 0)}</b><span>Queued at capture</span></div><div><b>${pd.height ? num(pd.height) : '–'}</b><span>Height at capture</span></div>`;
+  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>Confirmed SatGlyph launches</span></div>';
 }
-
 /* ---------------- hero ---------------- */
 /* the interference field: a lattice of tiles lit by two coherent sources, the fringes drift slowly */
 function field(){
@@ -667,7 +643,7 @@ function hero(){
   const ctx = cv.getContext('2d'), cur = new Array(N * N).fill(0), flick = new Array(N * N).fill(0).map(() => Math.random() * 18 | 0);
   let item = null, lv = null, phase = 'super', t0 = performance.now(), raf = 0, vis = true, n = 0;
   const next = () => { const q = heroQ.length ? heroQ : [{lv: demoLevels(), symbol: 'SatGlyph', height: null}]; item = q[n++ % q.length]; lv = item.lv || artLevels(item.art);
-    $('#hb-l').innerHTML = item.height ? `archive block <b>${num(item.height)}</b> · $${esc(item.symbol)}` : `studio preview · SatGlyph`; };
+    $('#hb-l').innerHTML = item.height ? `block <b>${num(item.height)}</b> · $${esc(item.symbol)}` : `studio preview · SatGlyph`; };
   next();
   const T = {super: 1600, measure: 2100, hold: 3800, decohere: 900};
   const frame = t => {
@@ -722,15 +698,14 @@ async function demo(){
   let active=true, timer=0, observer;
   onStop(()=>{active=false;clearInterval(timer);observer?.disconnect();});
   try{
-    const response=await fetch('/SHRINCS/assets/block-811.json');
-    if(!response.ok) throw Error('Reference unavailable');
-    const record=await response.json();
-    if(!active) return;
-    const {matches,links,tiles}=window.verifyGlyph(record,BA);
-    $('#dh').textContent=record.height;
-    result.textContent=matches+'/441 pixels · '+links+'/420 links';
+    const levels=demoLevels(), tiles=[];
+    for(let row=0;row<N;row++) for(let col=0;col<N;col++){
+      const i=(N-1-row)*N+col, level=levels[i];
+      tiles.push({...cellAt(i),s:4,row,column:col,color:COLORS[level],rate:RATE[level]});
+    }
+    result.textContent='SatGlyph · compiler preview';
     const ctx=cv.getContext('2d'),g=cv.width/G,pad=Math.max(1,Math.floor(g/5));
-    const line=t=>'<div><i style="background:'+t.color+'"></i><a target="_blank" rel="noopener" href="'+txUrl(t.tx.id)+'">'+t.tx.id.slice(0,10)+'…</a><span>'+ (t.column===21?'booster':'pixel '+(t.column+1)) +' · '+t.rate.toFixed(2)+' sat/vB</span></div>';
+    const line=t=>'<div><i style="background:'+t.color+'"></i><span>Row '+(t.row+1)+' · pixel '+(t.column+1)+'</span><b>'+t.rate+' sat/vB</b></div>';
     let count=0;
     function paint(){
       const end=Math.min(count+(calm()?tiles.length:4),tiles.length);
@@ -740,7 +715,7 @@ async function demo(){
         list.insertAdjacentHTML('beforeend',line(t));
         if(list.children.length>26) list.firstChild.remove();
       }
-      $('#dn').textContent=count;$('#dr').textContent='row '+Math.ceil(count/22)+' / 21';
+      $('#dn').textContent=count;$('#dr').textContent='row '+Math.ceil(count/21)+' / 21';
       if(count===tiles.length) clearInterval(timer);
     }
     function play(){
@@ -751,12 +726,12 @@ async function demo(){
     cv.addEventListener('click',e=>{
       const box=cv.getBoundingClientRect(), x=(e.clientX-box.left)*G/box.width,y=(box.bottom-e.clientY)*G/box.height;
       const t=tiles.slice(0,count).find(t=>x>=t.x && x<t.x+t.s && y>=t.y && y<t.y+t.s);
-      if(t){clearInterval(timer); list.innerHTML=line(t); $('#dr').textContent='row '+(t.row+1)+' · '+t.tx.vsize+' vB';}
+      if(t){clearInterval(timer); list.innerHTML=line(t); $('#dr').textContent='row '+(t.row+1)+' · pixel '+(t.column+1);}
     });
     $('#replay').onclick=play;
     observer=new IntersectionObserver(events=>{if(events.some(e=>e.isIntersecting))play();});
     observer.observe(cv);
-  }catch(e){ if(active) result.textContent='Reference data unavailable'; }
+  }catch(e){ if(active) result.textContent='Preview unavailable'; }
 }
 /* figures count up the first time they are on screen */
 function counters(){
@@ -772,7 +747,7 @@ function viewLaunch(app){
     <div class="ph"><h1 class="h2" data-r>${lines('Glyph studio.')}</h1><p data-r style="--d:120">Compile a new artwork or attach an existing mint. Export your plan locally. Network issuance is pending.</p></div>
     <div class="lay">
       <div>
-        <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview uses the same fee palette as the block replay.</p>
+        <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview uses the same fee palette as the plan replay.</p>
           <div class="drop" id="drop"><div class="pv" id="pv" style="${W.image ? `background-image:url(${W.image})` : ''}">${W.image ? '' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}</div><div><b>${W.image ? 'Replace the logo' : 'Add a logo'}</b><span>Square works best, bold shapes paint best. PNG, JPG, GIF or WebP, up to 15 MB. Drop it here or click.</span></div><input type="file" id="file" accept="image/*" class="off"></div>
           <div class="r2"><div class="fl"><label for="f-name">Name</label><input class="fi" id="f-name" maxlength="32" placeholder="Satoshi's Cat" value="${esc(W.name)}"></div>
             <div class="fl"><label for="f-symbol">Ticker</label><input class="fi mn" id="f-symbol" maxlength="10" placeholder="SCAT" value="${esc(W.symbol)}"></div></div>
@@ -808,7 +783,7 @@ function paintPrev(){
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
   const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
-  $('#sum').innerHTML='<div><span>Target network</span><span>SHRINCSnet signet</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
+  $('#sum').innerHTML='<div><span>Plan mode</span><span>Offline compilation</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
 function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
 async function exportPlan(){
@@ -816,7 +791,7 @@ async function exportPlan(){
   if(!w.lv || !w.name.trim()) return toast('Add artwork and a title first.');
   const mint=String(w.firstBuy || '').trim();
   if(mint && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return toast('Check the mint address.');
-  const artwork={version:'satglyph-1',network:'shrincsnet',palette:'shrincs-fee-v1',width:21,height:21,pixels:artString(w.lv)};
+  const artwork={version:'satglyph-1',network:'unassigned',palette:'satglyph-fee-v1',width:21,height:21,pixels:artString(w.lv)};
   const bytes=new TextEncoder().encode(JSON.stringify(artwork));
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   const rows=Array.from({length:21},(_,i)=>({row:20-i,pixels:w.lv.slice((20-i)*21,(21-i)*21).map(level=>({level,targetSatPerVbyte:RATE[level]})),boosterSlots:1}));
@@ -824,105 +799,30 @@ async function exportPlan(){
   const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download='satglyph-'+hash.slice(0,12)+'.json'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),3000); toast('Glyph plan exported.');
 }
 /* ---------------- coin page ---------------- */
-async function viewCoin(app, mint){
-  app.innerHTML = `<section class="pg"><div class="wrap"><div class="ch"><div class="skel" style="width:136px;aspect-ratio:1;border-radius:26px"></div></div></div></section>`;
-  const c = await J('/api/coin?mint=' + encodeURIComponent(mint));
-  if (path() !== '/coin/' + mint) return;
-  if (c.error || !c.mint){ app.innerHTML = `<section class="pg"><div class="ph"><h1 class="h2">Not launched here.</h1><p>No record for this mint in the current edition.</p><div class="acts"><a class="bt" data-go="/">Back to coins</a></div></div></section>`; return; }
-  const m = c.paint || {}, fee = ((c.creator_fee_bps || 100) / 100).toFixed(2).replace(/\.?0+$/, '');
-  app.innerHTML = `<section class="pg"><div class="wrap">
-    <div class="ch" data-r><img src="${esc(c.image || '')}" alt="" onerror="this.style.visibility='hidden'">
-      <div style="min-width:0;flex:1"><div style="margin-bottom:12px">${c.origin === "SatGlyph" ? "SatGlyph launch" : "SHRINCS archive · historical snapshot"} · ${chip(m)}</div><h1>${esc(c.name)}<span>$${esc(c.symbol)}</span></h1><div class="ca" id="ca" title="Copy the mint">${esc(c.mint)}</div></div>
-      <div class="acts">${c.pump_url ? `<a class="bt gd" href="${esc(c.pump_url)}" target="_blank" rel="noopener">Trade on pump.fun</a>` : ''}<a class="bt ol" href="${esc(c.solscan)}" target="_blank" rel="noopener">Solscan</a></div></div>
-    <div class="facts" data-r style="--d:100">
-      <div><i>Market cap</i><b>${usd((c.market || {}).usd_market_cap)}</b></div>
-      <div><i>Block</i><b>${m.status === 'painted' ? num(m.height) : m.status === 'painting' ? 'Painting now' : m.status === 'none' ? 'Not painted' : m.place ? '#' + m.place + ' in line' : 'In line'}</b></div>
-      <div><i>Transactions</i><b>${m.txs ? num(m.txs) : '462'}</b></div>
-      <div><i>Launched</i><b>${ago(c.confirmed_at) || '–'}</b></div></div>
-    <div class="cg">
-      <div class="box bbox" data-r style="--d:160" id="bbox">${blockBox(c)}</div>
-      ${c.origin === 'SatGlyph' ? `<div class="box" data-r style="--d:220"><h3>SatGlyph issuance</h3><p>Confirmed transaction for this project.</p><a href="https://solscan.io/tx/${encodeURIComponent(c.launchTx || '')}">View transaction</a></div>` : `<div class="box" data-r style="--d:220"><h3>Historical holder rewards</h3><p>This coin launched with pump.fun's holder rewards on. The whole creator fee, ${fee}% of every trade, is paid to its holders in BTC by pump.fun. Nothing goes to the launcher or to SHRINCS.</p>
-        <div class="kv" style="margin-top:14px"><div><span>Pair</span><span>${esc((c.quote || {}).symbol || 'BTC')}</span></div><div><span>Creator fee</span><span>${fee}% to holders</span></div>${c.holder_rewards ? `<div><span>Rewards account</span><a class="mono" href="https://solscan.io/account/${esc(c.holder_rewards)}" target="_blank" rel="noopener">${esc(short(c.holder_rewards))}</a></div>` : ''}</div></div>
-      ` }<div class="box" data-r style="--d:260"><h3>Studio</h3><div class="kv" style="margin-top:10px"><div><span>Venue</span><span>pump.fun · ${esc((c.quote || {}).symbol || 'BTC')}</span></div><div><span>Launched by</span><span class="mono">${esc(short(c.deployer))}</span></div>${m.first_txid ? `<div><span>First pixel</span><a class="mono" href="${esc(txUrl(m.first_txid))}" target="_blank" rel="noopener">${esc(short(m.first_txid))}</a></div>` : ''}</div></div>
-    </div></div></section>`;
-  $('#ca').addEventListener('click', () => copy(c.mint, 'Mint copied'));
-  bindBlock(c); reveal();
-  if (m.status !== 'painted'){ const t = setInterval(async () => { const d = await J('/api/coin?mint=' + encodeURIComponent(mint)); if (d.paint && JSON.stringify(d.paint) !== JSON.stringify(c.paint) && path() === '/coin/' + mint){ const moved = d.paint.status !== (c.paint || {}).status; c.paint = d.paint; if (moved){ clearInterval(t); render(); return; } $('#bbox').innerHTML = blockBox(c); bindBlock(c); } }, 8000); onStop(() => clearInterval(t)); }
+async function viewCoin(app,mint){
+  const c=await J('/api/coin?mint='+encodeURIComponent(mint));
+  if(path()!=='/coin/'+mint) return;
+  if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
+  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance</h3><p>${esc(c.description)}</p><a class="bt" href="https://solscan.io/tx/${encodeURIComponent(c.launchTx)}">View confirmation</a></div></div></section>`;
 }
-/* where a coin is on its way into a block; the paint desk reports each stage */
-const STAGES = ['picture', 'funded', 'rows', 'signed', 'sent'];
-function stepNo(m){ m = m || {}; if (m.status === 'painted') return 6; const i = STAGES.indexOf(m.stage); return m.status === 'painting' ? Math.max(1, i + 1) : (i >= 0 ? 1 : 0); }
-function steps(m){
-  const n = stepNo(m), at = m.stage_at || m.ts || m.queued_at, place = m.place ? 'number ' + m.place : 'in line';
-  const rows = [
-    ['In line', m.status === 'queued' && n === 0 ? `Launched and waiting, ${place}. Coins are painted one block at a time, oldest launch first.` : 'Launched and placed in line.'],
-    ['Picture made', 'The logo is turned into 21 by 21 colours. Each colour is a fee rate.'],
-    ['Coins split into rows', `One SHRINCSnet coin for each of the ${num(m.rows || 21)} rows, sent in a single transaction.`],
-    ['Rows ready', 'The split is mined, so every row has a confirmed coin to start from.'],
-    [`${num(m.txs || 462)} transactions signed`, 'One transaction per pixel plus a booster per row, every one signed with a SHRINCS post-quantum key.'],
-    ['Sent to SHRINCSnet', m.hold && !m.sent_after ? 'Signed and ready. Other traffic is filling SHRINCSnet blocks right now, so the picture waits for a block with room for all 21 rows. It goes out the moment one comes.' : m.sent_after ? `Sent right after block ${num(m.sent_after)}. The next block, about two and a half minutes later, draws the picture.` : 'All rows are sent together right after a block.'],
-    ['Painted', 'The block is mined and the explorer draws the coin.']];
-  /* step 0 = in line, 1..5 = stages, 6 = painted. In line: only step 0 is happening. Painting: all up to the
-     last reported stage are done and the next one is happening now. */
-  const cur = m.status === 'painting' ? n + 1 : 0;
-  return `<ol class="steps">${rows.map((r, i) => { const cls = i < cur ? 'done' : i === cur ? 'now' : 'later';
-    return `<li class="${cls}"><span class="tile"></span><div><b>${r[0]}</b><small>${r[1]}</small></div><time>${cls === 'now' && at ? ago(at).replace(/ ago$/, '') : cls === 'done' ? 'done' : ''}</time></li>`; }).join('')}</ol>`;
-}
-/* how to paint a coin yourself, in three presses, with the places to press ringed in red */
-const paintSteps = () => `<ol class="tut">
-  <li><img src="/SHRINCS/assets/paint_step1.png" alt="The Paint it now button on a coin page, ringed in red" loading="lazy" width="820" height="302"><p><b class="n">1</b> On the coin's page, press <b>Paint it now</b>.</p></li>
-  <li><img src="/SHRINCS/assets/paint_step2.png" alt="The SHRINCSnet faucet with the amount 1 and the Send coins button ringed in red" loading="lazy" width="820" height="300"><p><b class="n">2</b> The SHRINCSnet faucet opens with the coin's paint address already filled in. Pick <b>1</b>.</p><p><b class="n">3</b> Press <b>Send coins</b>.</p></li>
-  <li class="tdone"><p>That's it. Back on the coin page it says <b>Fuel received</b>, and one block later, about two and a half minutes, the coin is painted, ahead of the line. The test coins are free and have no value; no wallet is needed.</p></li>
-</ol>`;
-/* Paint it now: the coin's own SHRINCSnet address, filled from the SHRINCSnet faucet by anyone */
-function fuelBox(m){
-  if (!m.fuel) return '';
-  return `<div class="fuel"><div><b>Archived paint account</b><span>The historical queue used signet test coins. Balance at capture: ${num(m.fuel_sats || 0)} sats.</span></div><code class="mono">${esc(m.fuel)}</code><details class="tutw"><summary>Original paint instructions · historical</summary>${paintSteps()}</details></div>`;
-}
-function blockBox(c){
-  const m = c.paint || {}, pd = ((state.cfg || {}).paint) || {};
-  if (m.status === 'none') return `<h3>The block</h3><p style="color:var(--mute);font-size:14.5px;margin-top:6px">SHRINCS paints the coins launched on it. Its own coin is not painted.</p>`;
-  if (m.status === 'queued') return `<h3>The block</h3><p style="color:var(--mute);font-size:14.5px;margin-top:6px">This coin was ${m.place ? 'number ' + m.place : ''} in line for its own block. The steps below reflect the recorded state.</p>${fuelBox(m)}
-    ${steps(m)}<div class="bview"><canvas id="bcv" width="688" height="688"></canvas><div class="blabel"><span>${m.art ? 'the picture, before it is mined' : 'superposition'}</span><span class="qs">in line</span></div></div>`;
-  if (m.status !== 'painted') return `<h3>The block</h3><p style="color:var(--mute);font-size:14.5px;margin-top:6px">${m.status === 'painting' ? 'Painting was in progress at archive capture.' : `This coin was ${m.place ? 'number ' + m.place : ''} in line for its own block. The steps below reflect the recorded state.`}${pd.online === false ? ' The paint desk is between runs; the coin keeps its place.' : ''}</p>
-    ${steps(m)}<div class="bview"><canvas id="bcv" width="688" height="688"></canvas><div class="blabel"><span>${m.art ? 'the picture, before it is mined' : 'superposition'}</span><span class="qs">${m.status === 'painting' ? 'painting' : 'in line'}</span></div></div>`;
-  return `<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap"><div><h3>The block</h3><p style="color:var(--mute);font-size:14.5px;margin-top:6px">Block ${num(m.height)} on SHRINCSnet, drawn the way the explorer draws it. ${num(m.txs)} transactions, every one signed with a SHRINCS post-quantum key.</p></div>
-      <a class="bt gd" href="${esc(blockUrl(m.block_hash))}" target="_blank" rel="noopener">Open on the explorer</a></div>
-    <div class="bview"><canvas id="bcv" width="688" height="688"></canvas><div class="blabel"><span>block <b>${num(m.height)}</b></span><span class="mono">${esc(short(m.block_hash))}</span></div></div>
-    <div class="kv" style="margin-top:14px"><div><span>Block</span><a class="mono" href="${esc(blockUrl(m.block_hash))}" target="_blank" rel="noopener">${esc(m.block_hash.slice(0, 12))}…${esc(m.block_hash.slice(-10))}</a></div><div><span>Rows</span><span>${num(m.rows || 21)} chains, sent together</span></div><div><span>Painted</span><span>${ago(m.painted_at)}</span></div></div>`;
-}
-function bindBlock(c){
-  const cv = $('#bcv'); if (!cv) return; const m = c.paint || {};
-  if (m.status === 'painted' && m.layout) return drawLayout(cv, m.layout);
-  if (m.art) return drawArt(cv, artLevels(m.art));
-  /* not painted yet: a quantum shimmer that never settles */
-  const ctx = cv.getContext('2d'), W = cv.width, g = W / G, pad = Math.max(1, Math.floor(g / 5)); let raf = 0, last = 0;
-  const lv = Array.from({length: N * N}, () => Math.random() * 19 | 0);
-  const f = t => { raf = requestAnimationFrame(f); if (t - last < 60) return; last = t; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, W);
-    for (let i = 0; i < 30; i++) lv[Math.random() * N * N | 0] = Math.random() * 19 | 0;
-    for (let i = 0; i < N * N; i++){ const p = cellAt(i); ctx.globalAlpha = .25 + .3 * (1 + Math.cos(.5 * p.x / 4 + .4 * p.row - t / 450)) / 2; ctx.fillStyle = COLORS[lv[i]]; ctx.fillRect(p.x * g + pad, W - (p.y + 4) * g + pad, 4 * g - 2 * pad, 4 * g - 2 * pad); }
-    ctx.globalAlpha = 1; };
-  raf = requestAnimationFrame(f); onStop(() => cancelAnimationFrame(raf));
-}
-
 /* ---------------- docs ---------------- */
 function viewDocs(app){
   const pd = (state.cfg || {}).paint || {};
   app.innerHTML = `<section class="pg"><div class="wrap">
-    <div class="ph"><h1 class="h2" data-r>${lines('Docs.')}</h1><p data-r style="--d:120">The artwork format, compiler, block replay and project records in SatGlyph.</p></div>
+    <div class="ph"><h1 class="h2" data-r>${lines('Docs.')}</h1><p data-r style="--d:120">The artwork format, compiler, plan replay and project records in SatGlyph.</p></div>
     <div class="faq" data-r style="--d:200">
-<details open><summary>What is SatGlyph?</summary><div><p>A studio for compiling artwork into transaction plans and reading a recorded block as an image. Open the studio to make a plan or inspect the historical reference on the homepage.</p></div></details>
-<details><summary>Which network does the reference use?</summary><div><p>Block 811 belongs to SHRINCSnet, a public Bitcoin signet with SHRINCS signatures. Its block heights, coins and transactions are specific to this network.</p></div></details>
+<details open><summary>What is SatGlyph?</summary><div><p>A studio for compiling artwork into transaction plans and reviewing a pixel plan before issuance. Open the studio to make a plan or inspect the SatGlyph logo plan on the homepage.</p></div></details>
+<details><summary>Where do I see my plan?</summary><div><p>The studio previews your artwork in your browser. The downloaded JSON contains the target network, palette and ordered rows.</p></div></details>
 <details><summary>How is an image converted?</summary><div><p>The browser crops a square and samples 441 positions. Corner colours estimate the background. Foreground brightness is quantized into fee bands.</p></div></details>
 <details id="paint"><summary>How are transactions arranged?</summary><div><p>Each row contains 21 pixel transactions followed by a booster. Rows proceed from bottom to top. Within each row, a pixel spends an output of the preceding transaction.</p></div></details>
 <details><summary>What sets a pixel colour?</summary><div><p>Divide the fee in satoshis by the virtual size in bytes. The renderer looks up the resulting band in the fee palette. A different fee can produce a different colour.</p></div></details>
 <details><summary>How is the fingerprint calculated?</summary><div><p>SHA-256 covers the UTF-8 JSON encoding of version, network, palette, width, height and pixels, in that order. Pixels are base-36 indices in reading order from the top left.</p></div></details>
-<details><summary>What can I verify in block 811?</summary><div><p>The replay checks the fee bands of 441 transactions against the recorded artwork and looks for 420 adjacent spending links. Select a tile to trace the corresponding transaction.</p></div></details>
-<details><summary>Where does the evidence come from?</summary><div><p>The bundled fixture contains transaction IDs, input references, weights and fees from the SHRINCSnet explorer. This check reproduces the image from those records. Independent chain validation also requires authenticated block data and previous outputs. Download the <a href="https://github.com/cianmanrun/SHRINCS">repository</a> and run <code>node verify.cjs</code> to reproduce the comparison offline.</p></div></details>
+<details><summary>What can I inspect in the preview?</summary><div><p>The replay walks through the SatGlyph logo plan. Select a painted tile to read its row, column and target fee rate.</p></div></details>
+<details><summary>How do I check a downloaded file?</summary><div><p>Run <code>node verify.cjs your-plan.json</code> using the verifier in the SatGlyph repository. It recalculates the artwork fingerprint from the exported fields.</p></div></details>
 <details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
-<details><summary>What appears on the launch board?</summary><div><p>Only confirmed SatGlyph issuance records belong in the SatGlyph collection. Earlier projects keep their original attribution and captured market and queue information under SHRINCS archive.</p></div></details>
+<details><summary>What appears on the launch board?</summary><div><p>Only confirmed SatGlyph issuance records belong in the SatGlyph collection.</p></div></details>
 <details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Hosted voting and network submission are future features.</p></div></details>
-<details><summary>What can I do today?</summary><div><p>Export a local plan without connecting a wallet. Replay the bundled reference and inspect its pixels. Official X and CA values will appear in the header when published.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Export a local plan without connecting a wallet. Preview the SatGlyph logo plan and inspect its pixels. Official X and CA values will appear in the header when published.</p></div></details>
     </div></div></section>`;
 }
 
@@ -952,13 +852,12 @@ function setCa(ca){
   const cfg = loadCfg();
   await loadDemo();
   if (needsCfg) await cfg;
-  render(); document.body.classList.add('booted'); loadCoins(); loadStats();
+  render(); document.body.classList.add('booted'); loadCoins();
   await cfg;
   const b = (state.cfg || {}).brand || {};
   setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
   const poll = (state.cfg || {}).poll || {};
   setInterval(() => { if (!document.hidden && path() === '/') loadCoins(); }, poll.coins_ms || 12000);
-  setInterval(() => { if (!document.hidden) loadStats(); }, poll.stats_ms || 20000);
 })();
 })();
 </script>

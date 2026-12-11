@@ -1,10 +1,6 @@
-SatGlyph 第一版
+SatGlyph
 
-运行 start.bat，在本机打开首页。/launch 是像素工作室，/docs 是协议说明，/coin/<mint> 是项目详情。
-工作室在浏览器内生成 21 × 21 像素计划和 SHA-256 指纹。导出文件不会在网络上发行资产。
-区块 811 演示使用 SHRINCSnet 浏览器的历史交易记录。下载仓库后运行 node verify.cjs 可离线核对费用颜色和行内连接。
-
-site 是页面源文件，data/config.json 的 brand.ca 和 brand.x 为官方信息。留空时显示 TBA。
-data/launches.json 收录已核实的 SatGlyph 发行记录，origin 为 SatGlyph，并需 launchTx 和匹配的详情文件。
-data/coins.json 和原有详情保留 SHRINCS 历史数据。历史数据采集时间和路由清单见 snapshot.json。
-修改后运行 python build_pages.py 生成用于 GitHub Pages 的 docs 目录。
+start.bat 启动本地预览。/launch 为工作室，/docs 为文档。
+通过 node verify.cjs plan.json 验证导出作品的指纹。
+官方 X 与 CA 配置在 data/config.json。已确认的 SatGlyph 发行写入 data/launches.json 和对应详情。
+运行 python build_pages.py 生成 GitHub Pages 页面。
