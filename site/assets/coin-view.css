@@ -40,3 +40,7 @@
 .coin-market small {display:block;text-align:right;margin-top:6px;color:var(--mute);font:11px var(--mono)}
 @media(max-width:960px){.coin-market{margin-left:0}.coin-market small{text-align:left}}
 @media(max-width:600px){.coin-market{width:100%}}
+
+[data-signet-proof]{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.4rem}
+[data-signet-proof] .acts{display:flex;flex-wrap:wrap;gap:1rem;font-family:var(--mono)}
+[data-signet-proof] a{text-decoration:underline;text-underline-offset:.2em}

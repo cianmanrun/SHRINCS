@@ -1,0 +1,51 @@
+name: SatGlyph signet painter
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: satglyph-signet-painter
+  cancel-in-progress: false
+jobs:
+  paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: shrincsnet/bitcoin-dev
+          ref: d8b78453361927175ce9c3c4465bd9294659f26a
+          path: signet/.runtime/core
+          persist-credentials: false
+          sparse-checkout: test/functional/test_framework
+      - uses: actions/checkout@v4
+        with:
+          repository: shrincsnet/bdk-dev
+          ref: 6c7e049a3416cc3ff1b635511419d62daefa0aec
+          path: signet/.runtime/bdk
+          persist-credentials: false
+          sparse-checkout: crates/shrincs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the pinned signer
+        run: |
+          python -m pip install requests
+          cp -r signet/.runtime/bdk/crates/shrincs signet/.runtime/signer
+          mkdir -p signet/.runtime/signer/src/bin
+          cp signet/sign.rs signet/.runtime/signer/src/bin/satglyph-sign.rs
+          cargo build --manifest-path signet/.runtime/signer/Cargo.toml --release --bin satglyph-sign
+      - name: Paint finalized Devnet launches and check block proofs
+        env:
+          SATGLYPH_SIGNET_SEED: ${{ secrets.SATGLYPH_SIGNET_SEED }}
+          SATGLYPH_SIGNER: ${{ github.workspace }}/signet/.runtime/signer/target/release/satglyph-sign
+          PYTHONPATH: ${{ github.workspace }}/signet/.runtime/core/test/functional
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python -u signet/process_launches.py

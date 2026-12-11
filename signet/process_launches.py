@@ -1,0 +1,114 @@
+"""Process verified SatGlyph Devnet launches on the experimental SHRINCSnet signet."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import requests
+from paint import prepare, save, wallet, encode_segwit_address
+from relay import api, status, value, relay, CHECKPOINT
+from verify import verify
+
+DATA = Path('data')
+PROOFS = DATA/'proofs'
+API = 'https://satglyph-launch.vercel.app/api/launch'
+FINAL = {'verified','multiple-blocks'}
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf8'))
+
+def commit(message):
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        return
+    subprocess.run([sys.executable,'build_pages.py'],check=True)
+    subprocess.run(['git','add','--','data','docs'],check=True)
+    if subprocess.run(['git','diff','--cached','--quiet']).returncode:
+        subprocess.run(['git','commit','-m',message],check=True)
+        subprocess.run(['git','push','origin','HEAD:main'],check=True)
+
+def discover():
+    board = read(DATA/'launches.json')
+    known = {c['mint']:c for c in board['coins']}
+    args = {'op':'launches'}
+    while True:
+        response=requests.get(API,params=args,timeout=45)
+        response.raise_for_status()
+        page=response.json()
+        for coin in page['coins']:
+            mint=coin['mint']
+            if coin.get('origin')!='SatGlyph' or coin.get('network')!='devnet' or not re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',mint) or not re.fullmatch('[0-9a-i]{441}',coin['pixels']):
+                raise ValueError('Unexpected Devnet issuance record')
+            if mint not in known:
+                known[mint]=coin
+                save(DATA/'details'/(mint+'.json'),coin)
+        if not page.get('next'):break
+        args['before']=page['next']
+    if len(known)!=len(board['coins']):
+        board['coins']=sorted(known.values(),key=lambda c:c['slot'],reverse=True)
+        save(DATA/'launches.json',board)
+        commit('Index finalized SatGlyph Devnet launches')
+    return sorted(known.values(),key=lambda c:c['slot'])
+
+def initial(coin):
+    text='\n'.join(['SatGlyph/paint/v1',coin['mint'],coin['launchTx'],coin['pixels']])
+    return dict(version=1,network='shrincsnet-signet',mint=coin['mint'],launchTx=coin['launchTx'],
+                commitment=hashlib.sha256(text.encode()).hexdigest(),stage='waiting',confirmed=0,blocks=[])
+
+def process(coin, receipt, path):
+    work=Path('signet/work')/coin['mint']
+    if receipt.get('rows') and status(receipt['split']).get('confirmed'):
+        result=verify(coin,receipt)
+        receipt.update(result)
+        save(path,receipt)
+        commit('Refresh confirmed SHRINCSnet painting proof')
+        if result['stage'] in FINAL:return
+        if not receipt.get('funding'):return
+    if 'funding' not in receipt:
+        tree=wallet('satglyph-painter-v1')[1]
+        address=encode_segwit_address('tb',2,tree.merkle_root)
+        r=api('/address/'+address+'/utxo');r.raise_for_status()
+        utxos=sorted((u for u in r.json() if u['status']['confirmed']),key=lambda u:u['value'],reverse=True)
+        if not utxos:return
+        u=utxos[0]
+        receipt['funding']={'txid':u['txid'],'index':u['vout']}
+        receipt['stage']='reserved'
+        save(path,receipt);commit('Reserve a signet input before signing')
+    source=receipt['funding']
+    tx=json.loads(value('/tx/'+source['txid']))
+    tx['selected']=source['index']
+    try:
+        prepare(coin,tx,work,max(1,min(4,os.cpu_count() or 1)))
+    except ValueError as e:
+        if str(e)!='More signet test funds needed for the row budgets':raise
+        receipt.pop('funding');receipt['stage']='waiting'
+        save(path,receipt);commit('Mark painting as waiting for signet funds')
+        return
+    manifest=read(work/'manifest.json')
+    if receipt.get('rows') and receipt['rows']!=manifest['rows']:raise ValueError('Reserved plan changed')
+    receipt.update(manifest);receipt['stage']='signed'
+    save(path,receipt);commit('Publish signed SHRINCSnet transaction manifest')
+    relay(work)
+    receipt['stage']='broadcast'
+    save(path,receipt);commit('Record accepted painting transactions')
+    receipt.update(verify(coin,receipt))
+    save(path,receipt);commit('Verify painting against confirmed blocks')
+
+def run():
+    if value('/block-height/1')!=CHECKPOINT:raise ValueError('Unexpected signet')
+    coins=discover()
+    jobs=[]
+    for entry in coins:
+        coin=read(DATA/'details'/(entry['mint']+'.json'))
+        path=PROOFS/(coin['mint']+'.json')
+        rec=read(path) if path.exists() else initial(coin)
+        if rec['stage'] in FINAL and all(value('/block-height/'+str(b['height']))==b['hash'] for b in rec['blocks']):continue
+        if not path.exists():save(path,rec)
+        jobs.append((coin,rec,path))
+    if jobs:
+        commit('Queue finalized launches for signet painting')
+        process(*min(jobs,key=lambda job:0 if job[1].get('funding') else 1))
+    else:print('All indexed paintings are confirmed.')
+
+if __name__=='__main__':run()

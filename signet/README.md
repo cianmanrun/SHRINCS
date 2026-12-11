@@ -1,0 +1,9 @@
+# SatGlyph signet painter
+
+The painter reads finalized issuance records from the SatGlyph Solana Devnet service. It checks the SHRINCSnet chain checkpoint before spending any signet funds. A launch binds its mint, Solana issuance signature and 441 palette indices to a SHA-256 commitment. The funding split and every pixel carry that commitment.
+
+The scheduled workflow reserves one confirmed testnet output, signs 21 independent rows, publishes the transaction IDs and relays them. It checks every input witness against its previous output, the canonical block headers and witness commitments, then compares the fee color at every coordinate with the Solana artwork. A single-block result requires all 462 transactions in the same block. Mining time and block inclusion depend on the signet miners. The verifier reconstructs coordinates from transaction commitments.
+
+The workflow runs twice per hour or by manual dispatch. Its only signing secret is `SATGLYPH_SIGNET_SEED`, a dedicated 32-byte hexadecimal testnet seed. The signing script does not use Solana wallet keys. A waiting painting needs enough signet sats in a single confirmed input. Fund the existing operator address to resume it. The queue persists the funding outpoint and immutable manifest before relay, so subsequent runs can resume interrupted jobs.
+
+To independently check a receipt, use Python 3.12, install `requests`, and set `PYTHONPATH` to `test/functional` in [the pinned SHRINCSnet Core tree](https://github.com/shrincsnet/bitcoin-dev/tree/d8b78453361927175ce9c3c4465bd9294659f26a). Run `python signet/verify.py data/details/MINT.json data/proofs/MINT.json` from the repo root, replacing MINT with the token address. Verification requires no signing key. Signatures use the [SHRINCSnet BDK implementation](https://github.com/shrincsnet/bdk-dev/tree/6c7e049a3416cc3ff1b635511419d62daefa0aec/crates/shrincs).

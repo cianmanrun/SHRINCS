@@ -14,6 +14,8 @@ css = OUT / "assets/fonts.css"
 css.write_text(css.read_text("utf8").replace("url(/assets/fonts/", "url(fonts/"), "utf8")
 
 (OUT / 'data').mkdir(exist_ok=True)
+if (DATA / 'proofs').exists():
+    shutil.copytree(DATA / 'proofs', OUT / 'data/proofs', dirs_exist_ok=True)
 for name in ('config.json', 'launches.json'):
     shutil.copyfile(DATA / name, OUT / 'data' / name)
 
