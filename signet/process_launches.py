@@ -147,7 +147,30 @@ def run():
         jobs.append((coin,rec,path))
     if jobs:
         commit('Queue finalized launches for signet painting')
-        process(*min(jobs,key=lambda job:(not bool(job[1].get('funding')),job[1].get('checkedAt',0),job[0]['createdAt'])))
+        # A reserved input belongs to its original painting, including during backoff.
+        reserved=[job for job in jobs if job[1].get('funding')]
+        eligible=[job for job in (reserved or jobs) if job[1].get('recovery',{}).get('retryAfter',0)<=checked_at()]
+        if not eligible:return
+        coin,rec,path=min(eligible,key=lambda job:(job[1].get('checkedAt',0),job[0]['createdAt']))
+        attempts=rec.get('recovery',{}).get('attempts',0)
+        rec.pop('recovery',None)
+        try:
+            process(coin,rec,path)
+        except (requests.RequestException,RuntimeError) as exc:
+            transient=isinstance(exc,(requests.Timeout,requests.ConnectionError)) or str(exc)=='SHRINCSnet service temporarily unavailable'
+            if isinstance(exc,requests.HTTPError) and exc.response is not None:
+                transient=exc.response.status_code in (429,500,502,503,504)
+            if not transient:raise
+            # Restore the newest signed checkpoint; a retry keeps the same outpoint and manifest.
+            rec=read(path)
+            now=checked_at()
+            rec.update(checkedAt=now,recovery={'attempts':attempts+1,'retryAfter':now+min(3600,300*2**min(attempts,4))})
+            save(path,rec);commit('Schedule painting retry after temporary network failure')
+            print('::warning title=Painting retry scheduled::SHRINCSnet could not be reached; checkpoint retained.')
+        else:
+            persisted=read(path)
+            if 'recovery' in persisted:
+                persisted.pop('recovery');save(path,persisted);commit('Clear recovered painting retry')
     else:print('All indexed paintings are confirmed.')
 
 if __name__=='__main__':run()

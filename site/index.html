@@ -354,17 +354,19 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <link rel="stylesheet" href="/assets/desk.css?v=portrait-1">
 <link rel="stylesheet" href="/assets/coin-view.css?v=board-scroll-1">
 <link rel="stylesheet" href="/assets/pixel-tools.css?v=1">
-<script src="/assets/pixel-tools.js?v=1"></script>
-<script src="/assets/signet-proof.js?v=2"></script>
-<script src="/assets/coin-view.js?v=pixel-3"></script>
+<script src="/assets/pixel-tools.js?v=2"></script>
+<script src="/assets/signet-proof.js?v=3"></script>
+<script src="/assets/coin-view.js?v=explore-1"></script>
+<link rel="stylesheet" href="/assets/explorer.css?v=1">
+<script src="/assets/explorer.js?v=1"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
   <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/assets/logo.png?v=ddb84e9a" alt="" width="30" height="30">SatGlyph</a>
-  <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
+  <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/explorer">Explorer</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
   <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" href="https://x.com/satglyphfun" title="SatGlyph on X" target="_blank" rel="noopener" aria-label="SatGlyph on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" aria-controls="drawer" aria-expanded="false" type="button"><i></i></button></div>
 </div></header>
-<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
+<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/explorer">Explorer</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
 <main id="app"></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-g">
@@ -524,10 +526,12 @@ function render(){
   else if (p === '/') viewHome(app);
   else if (p === '/launch') viewLaunch(app);
   else if (p === '/docs') viewDocs(app);
+  else if (p === '/explorer') SatGlyphExplorer.mount(app);
+  else if (/^\/creator\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(p)) SatGlyphExplorer.mount(app,p.slice('/creator/'.length));
   else if (p.startsWith('/coin/')) viewCoin(app, p.slice(6));
   else app.innerHTML = `<section class="pg"><div class="ph"><h1 class="h2">Nothing here.</h1><p>This address does not match a page.</p><div class="acts"><a class="bt" data-go="/">Back home</a></div></div></section>`;
   for(const a of $$('a[data-go]'))a.href=(location.hostname.endsWith('github.io')?'/SHRINCS':'')+a.dataset.go+(a.dataset.sec?'#'+a.dataset.sec:'');
-  document.title=(p==='/launch'?'Create a token · ':p==='/docs'?'Docs · ':'')+'SatGlyph'+(p==='/'?' · Post-quantum block art':'');
+  document.title=(p==='/launch'?'Create a token · ':p==='/docs'?'Docs · ':p==='/explorer'?'Explorer · ':p.startsWith('/creator/')?'Creator collection · ':'')+'SatGlyph'+(p==='/'?' · Post-quantum block art':'');
   reveal();
 }
 
@@ -855,7 +859,7 @@ function paintPrev(){
   const el = $('#prev'); if (!el) return; const W = state.wiz;
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
-  $('#edit-pixels').hidden=!W.lv;
+  $('#edit-pixels').hidden=false;$('#edit-pixels').textContent=W.lv?'Edit pixels':'Draw or use a template';
   const digestField=$('#art-digest');
   if (W.lv) {
     const artwork=planArtwork(W.lv);
@@ -923,6 +927,7 @@ function viewDocs(app){
 <details><summary>How is an image converted?</summary><div><p>The browser crops a square and samples 441 positions. Corner colours estimate the background. Foreground brightness is quantized into fee bands.</p></div></details>
 <details><summary>What makes the painting post-quantum?</summary><div><p>Each painting input spends a Pay-to-Merkle-Root output through its SHRINCS signature branch. SHRINCS uses hash-based signatures designed to resist quantum attacks. The artwork lives on SHRINCSnet, an experimental Bitcoin signet with its own blocks and explorer. Token issuance settles on Solana mainnet. Your Solana wallet uses its normal signature scheme.</p><p><a href="https://shrincsnet.com/">SHRINCSnet network and protocol</a></p></div></details>
 <details><summary>When is a picture verified?</summary><div><p>The verifier reads confirmed blocks, checks their transaction and witness commitments, verifies every SHRINCS signature, then compares each pixel fee with the color saved on Solana. The project page shows the block links and identifies paintings spread across several blocks.</p></div></details>
+<details id="public-records"><summary>Public API and proof verification</summary><div><p>Request <a href="/api/v1/catalog.json">the version 1 catalog</a> to list indexed artworks, creator wallets and SHRINCSnet blocks. Each artwork includes a record URL, a proof URL when available, and a SHA-256 commitment binding its mint, launch signature and pixel string. Data refreshes when the indexer publishes a receipt.</p><p>To look up a transaction, hash its exact ID as UTF-8 with SHA-256. Fetch <code>/api/v1/transactions/{first hex digit}.json</code> and look up the original ID. Pixel records include the row and column; confirmed evidence adds the fee, virtual size and block hash.</p><p>To independently verify the signatures and colors from canonical block data, download the artwork record and proof and run <code>python signet/verify.py artwork.json proof.json</code> with the <a href="https://github.com/cianmanrun/SHRINCS/blob/main/signet/README.md">verifier dependencies</a>. Queued paintings acquire transaction evidence as they confirm.</p></div></details>
 <details id="paint"><summary>How are transactions arranged?</summary><div><p>Each row contains 21 pixel transactions followed by a booster. Rows proceed from bottom to top. Within each row, a pixel spends an output of the preceding transaction.</p></div></details>
 <details><summary>What sets a pixel colour?</summary><div><p>Divide the fee in satoshis by the virtual size in bytes. The renderer looks up the resulting band in the fee palette. A different fee can produce a different colour.</p></div></details>
 <details><summary>How is the fingerprint calculated?</summary><div><p>SHA-256 covers the UTF-8 JSON encoding of version, network, palette, width, height and pixels, in that order. Pixels are base-36 indices in reading order from the top left.</p></div></details>
@@ -933,6 +938,7 @@ function viewDocs(app){
 <details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Community voting takes place outside SatGlyph.</p></div></details>
 <details><summary>What can I do today?</summary><div><p>Use Create to review the artwork, optional first buy and issuance. Confirmed transaction fees are paid at each step. Your browser saves each signed step so you can resume with the same wallet. Follow the SHRINCSnet painting status on the token page. You can also export a local plan. The header links to the official X account. The CA will appear there when published.</p></div></details>
     </div></div></section>`;
+  if(location.hash==='#public-records'){const apiDoc=document.getElementById('public-records');apiDoc.open=true;requestAnimationFrame(()=>apiDoc.scrollIntoView());}
 }
 
 

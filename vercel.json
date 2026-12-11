@@ -17,6 +17,14 @@
     {
       "source": "/coin/:mint",
       "destination": "/index.html"
+    },
+    {
+      "source": "/explorer",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/creator/:wallet",
+      "destination": "/index.html"
     }
   ],
   "trailingSlash": false,

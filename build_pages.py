@@ -2,6 +2,7 @@
 import hashlib
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -35,14 +36,16 @@ html = html[:start] + """const J = async (u, o) => {
     return {...await response.json(), status:response.status};
   } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
 };""".replace("__LAUNCH_VERSION__", launch_version) + html[end:]
-routes = ['/', '/docs', '/launch']
+subprocess.run(['node',str(ROOT/'build-explorer.cjs'),str(OUT)],cwd=ROOT,check=True)
+routes = {'/', '/docs', '/launch', '/explorer'}
 for record in json.loads((DATA / 'launches.json').read_text('utf8'))['coins']:
     detail = DATA / 'details' / (record['mint'] + '.json')
     if record.get('network') != 'mainnet' or record.get('origin') != 'SatGlyph' or not record.get('launchTx') or not detail.exists() or json.loads(detail.read_text('utf8')).get('origin') != 'SatGlyph':
         raise ValueError('A launch requires attributed detail and a confirmation transaction.')
     (OUT / 'data/details').mkdir(exist_ok=True)
     shutil.copyfile(detail, OUT / 'data/details' / detail.name)
-    routes.append('/coin/' + record['mint'])
+    routes.add('/coin/' + record['mint'])
+    routes.add('/creator/' + record['creator'])
 for route in routes:
     page = OUT / route.strip("/") / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)

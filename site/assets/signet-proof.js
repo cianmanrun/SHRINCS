@@ -43,6 +43,10 @@
     const queuedAt=coin.paintingQueue?.queuedAt||coin.createdAt;
     const queued='Solana issuance finalized. Queued for painting'+(queuedAt?' since '+asTime(queuedAt):'')+'.';
     status.textContent=queued;inspect(0);
+    const target=new URLSearchParams(location.search).get('pixel');
+    if(target!==null&&/^\d{1,3}$/.test(target)&&Number(target)<441){
+      grid.select(Number(target));el.scrollIntoView({block:'start'});
+    }
     async function refresh() {
       if (!el.isConnected) return;
       let missing=0, found=null;
@@ -64,6 +68,7 @@
           let message=stages[found.stage];
           if (found.fundingReason==='no-confirmed-input') message='Waiting for signet funds: the painter has no confirmed spendable input';
           if (found.fundingReason==='input-too-small') message='Waiting for signet funds: the confirmed input is too small for this artwork';
+          if(found.recovery?.retryAfter) message+=' · Retry after '+asTime(found.recovery.retryAfter);
           status.textContent=message+'. '+(count!==undefined?count+' / 441 pixels verified. ':'')+found.confirmed+' / 462 transactions checked.';
           for (const b of found.blocks) links.append(link('Block '+b.height.toLocaleString('en-US'),explorer+'/block/'+b.hash));
           if (found.rows) links.append(link('Transaction manifest',raw));
