@@ -133,7 +133,7 @@ module.exports=async(req,res)=>{
    if(op==='meta' || op==='image'){
      const d=await readDraft(record);res.setHeader('Cache-Control','public, max-age=31536000, immutable');
      if(op==='image'){res.setHeader('Content-Type','image/png');return res.send(png(d.pixels));}
-     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:base+'?op=image&record='+record,showName:true,createdOn:'https://satglyph-launch.vercel.app/',twitter:d.x,properties:{satglyph:{version:1,pixels:d.pixels,record}}});
+     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:base+'?op=image&record='+record,showName:true,...(d.x?{twitter:d.x}:{}),properties:{satglyph:{version:1,pixels:d.pixels,record}}});
    }
    if(op==='coin'){const coin=await issueRecord(tx);res.setHeader('Cache-Control','public, s-maxage=3600');return res.json(coin);}
    if(op==='launches'){
