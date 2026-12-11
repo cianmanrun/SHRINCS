@@ -350,6 +350,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 }
 </style>
+<link rel="stylesheet" href="/SHRINCS/assets/desk.css">
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -619,7 +620,7 @@ function field(){
     for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S){
       const a = Math.hypot(x - ax, y - sy), b = Math.hypot(x - bx, y - sy), v = Math.cos(k * a - ts * 1.6) + Math.cos(k * b - ts * 1.6), i = (v * v) / 4;
       if (i < .08) continue;
-      ctx.fillStyle = i > .82 ? `rgba(127,231,255,${(i - .82) * 1.4})` : `rgba(247,147,26,${i * .2})`;
+      ctx.fillStyle = i > .82 ? `rgba(166,116,16,${(i - .82) * 1.4})` : `rgba(210,161,49,${i * .23})`;
       ctx.fillRect(x - 6, y - 6, 12, 12);
     }
   };
@@ -822,7 +823,7 @@ function viewDocs(app){
 <details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
 <details><summary>What appears on the launch board?</summary><div><p>Only confirmed SatGlyph issuance records belong in the SatGlyph collection.</p></div></details>
 <details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Hosted voting and network submission are future features.</p></div></details>
-<details><summary>What can I do today?</summary><div><p>Export a local plan without connecting a wallet. Preview the SatGlyph logo plan and inspect its pixels. Official X and CA values will appear in the header when published.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Export a local plan without connecting a wallet. Preview the SatGlyph logo plan and inspect its pixels. The header links to the official X account. The CA will appear there when published.</p></div></details>
     </div></div></section>`;
 }
 
