@@ -60,9 +60,15 @@ body{font:13px/1.5 var(--sans);letter-spacing:0}
 .paper .live,.nb+.nb,.ft-b{border-color:var(--line)}
 
 body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
-.hero-wordmark{grid-row:1/4;position:relative;display:grid;place-items:center;align-self:center;width:100%;min-width:0;height:clamp(205px,23vw,330px)}
-.hero-wordmark canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.hero-wordmark span{font:bold clamp(32px,5vw,80px)/1 Arial,sans-serif;letter-spacing:-.045em;color:var(--fg)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:72px 20px 36px}
+.hero-wordmark{position:relative;display:grid;place-items:center;width:min(100%,1100px);height:clamp(160px,23vw,295px);margin:0 auto 12px}
+.hero-wordmark canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-wordmark span{font:bold clamp(52px,11vw,165px)/1 Arial,sans-serif;letter-spacing:-.045em;color:var(--fg)}
 .hero-wordmark.ready span{visibility:hidden}
-@media(min-width:701px){.hero{grid-template-columns:minmax(0,565px) minmax(0,465px);column-gap:clamp(50px,8vw,148px)}}
-@media(max-width:700px){.hero-wordmark{grid-row:auto;height:clamp(145px,43vw,218px);max-width:460px;margin:auto}}
+.hero .h1,.hero .lede,.hero .acts{align-self:center}
+.hero .acts{justify-content:center}
+@media(max-width:700px){
+  .hero{padding:65px 12px 28px}
+  .hero-wordmark{height:clamp(118px,30vw,180px);margin-bottom:12px}
+  .hero .lede,.hero .acts{margin-top:12px}
+}

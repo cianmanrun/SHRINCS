@@ -638,7 +638,10 @@ function hero(){
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   function draw(){
     const w=canvas.width,h=canvas.height;
-    const ax=0.16+phase*0.4, ay=-0.25+phase*0.9;
+    // Stay near the readable front view between short, smooth full turns.
+    const cycle=phase%12,turn=Math.min(1,Math.max(0,(cycle-7)/4));
+    const ax=0.12+0.13*Math.sin(phase*Math.PI/6);
+    const ay=0.22*Math.sin(phase*Math.PI/6)+2*Math.PI*turn*turn*(3-2*turn);
     const sx=Math.sin(ax),cx=Math.cos(ax),sy=Math.sin(ay),cy=Math.cos(ay);
     const points=mesh.vertices.map(([x,y,z])=>{
       const xx=x*cy+z*sy, zz=z*cy-x*sy;
@@ -646,7 +649,7 @@ function hero(){
     });
     const projected=points.map(([x,y,z])=>[x/(1-z/330),-y/(1-z/330)]);
     const scale=Math.min(w/(2.12*Math.max(...projected.map(p=>Math.abs(p[0])),mesh.radius*.85)),
-                         h/(2.12*Math.max(...projected.map(p=>Math.abs(p[1])),mesh.radius*.38)));
+                         h/(2.12*Math.max(...projected.map(p=>Math.abs(p[1])),mesh.radius*.16)));
     ctx.clearRect(0,0,w,h);
     const faces=mesh.faces.map(f=>({f,depth:points[f[0]][2]+points[f[1]][2]+points[f[2]][2]})).sort((a,b)=>a.depth-b.depth);
     for(const {f:[a,b,c,side]} of faces){
@@ -669,7 +672,7 @@ function hero(){
   function refresh(){
     cancelAnimationFrame(frame); previous=0;
     if(!mesh || !visible)return;
-    canvas.width=Math.max(1,Math.round(holder.clientWidth/1.7));canvas.height=Math.max(1,Math.round(holder.clientHeight/1.7));
+    canvas.width=Math.max(1,Math.round(holder.clientWidth));canvas.height=Math.max(1,Math.round(holder.clientHeight));
     draw();if(!motion.matches)frame=requestAnimationFrame(tick);
   }
   const size=new ResizeObserver(refresh),view=new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh();});
