@@ -25,7 +25,12 @@ async function run(){
   const persist=()=>{fs.writeFileSync(file+'.tmp',JSON.stringify(saved));fs.renameSync(file+'.tmp',file);};
   persist();
   if(!saved.receipt && (await chain('getBalance',[owner])).value<50000)throw Error('Waiting for Devnet SOL at '+owner);
-  const draft={owner,name:'SatGlyph Devnet Acceptance',symbol:'SGTEST',pixels:'0000iiii0000aaaa00000'.repeat(21),description:'Devnet QA token verifying the SatGlyph artwork and pump.fun creation flow.',x:'',nonce:saved.nonce};
+  const pixels=Array.from({length:441},(_,i)=>{
+    const x=i%21,y=Math.floor(i/21),offset=Math.abs(x-10);
+    if(y>=2 && y<=12 && offset<=5-Math.abs(7-y))return x<10?'9':'i';
+    return y>=13 && y<=18 && x===10+Math.round(Math.sin(y-13)*2)?'d':'0';
+  }).join('');
+  const draft={owner,name:'Paper Kite Workshop',symbol:'KITEQA',pixels,description:'A paper kite with a two-tone sail. Devnet testing only.',x:'',nonce:saved.nonce};
   for(const [stage,key] of [['art','record'],['issue','receipt']]){
     if(saved[key])continue;
     if(!saved.pending){
