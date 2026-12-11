@@ -1,4 +1,4 @@
-"""Process verified SatGlyph Devnet launches on the experimental SHRINCSnet signet."""
+"""Process verified SatGlyph mainnet launches on the experimental SHRINCSnet signet."""
 import hashlib
 import json
 import os
@@ -13,7 +13,7 @@ from verify import verify
 
 DATA = Path('data')
 PROOFS = DATA/'proofs'
-API = 'https://satglyph-launch.vercel.app/api/launch'
+API = 'https://satglyph-launch.vercel.app/api/mainnet'
 FINAL = {'verified','multiple-blocks'}
 
 def read(path):
@@ -41,8 +41,8 @@ def discover():
         page=response.json()
         for coin in page['coins']:
             mint=coin['mint']
-            if coin.get('origin')!='SatGlyph' or coin.get('network')!='devnet' or not re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',mint) or not re.fullmatch('[0-9a-i]{441}',coin['pixels']):
-                raise ValueError('Unexpected Devnet issuance record')
+            if coin.get('origin')!='SatGlyph' or coin.get('network')!='mainnet' or not re.fullmatch('[1-9A-HJ-NP-Za-km-z]{32,44}',mint) or not re.fullmatch('[0-9a-i]{441}',coin['pixels']):
+                raise ValueError('Unexpected mainnet issuance record')
             if mint not in known:
                 known[mint]=coin
                 save(DATA/'details'/(mint+'.json'),coin)
@@ -51,7 +51,7 @@ def discover():
     if len(known)!=len(board['coins']):
         board['coins']=sorted(known.values(),key=lambda c:c['createdAt'],reverse=True)
         save(DATA/'launches.json',board)
-        commit('Index finalized SatGlyph Devnet launches')
+        commit('Index finalized SatGlyph mainnet launches')
     return sorted(known.values(),key=lambda c:c['createdAt'])
 
 def initial(coin):
@@ -100,6 +100,8 @@ def process(coin, receipt, path):
 
 def run():
     if value('/block-height/1')!=CHECKPOINT:raise ValueError('Unexpected signet')
+    PROOFS.mkdir(exist_ok=True)
+    (DATA/'details').mkdir(exist_ok=True)
     coins=discover()
     jobs=[]
     for entry in coins:

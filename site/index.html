@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SatGlyph · Draw with transactions</title>
-<meta name="description" content="Create a pump.fun token on Solana Devnet and verify its post-quantum pixel painting on SHRINCSnet.">
+<title>SatGlyph · Post-quantum block art</title>
+<meta name="description" content="Create a pump.fun token on Solana mainnet and verify its post-quantum pixel painting on SHRINCSnet.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SatGlyph · Draw with transactions">
-<meta property="og:description" content="Create a pump.fun token on Solana Devnet and verify its post-quantum pixel painting on SHRINCSnet.">
+<meta property="og:title" content="SatGlyph · Post-quantum block art">
+<meta property="og:description" content="Create a pump.fun token on Solana mainnet and verify its post-quantum pixel painting on SHRINCSnet.">
 <meta property="og:url" content="https://cianmanrun.github.io/SHRINCS/">
 <meta property="og:image" content="/assets/card.png?v=34661472">
 <meta name="twitter:card" content="summary_large_image">
@@ -349,11 +349,11 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 }
-</style>
+[hidden]{display:none!important}</style>
 <link rel="stylesheet" href="/assets/desk.css">
 <link rel="stylesheet" href="/assets/coin-view.css?v=pixel-grid-2">
 <script src="/assets/signet-proof.js?v=1"></script>
-<script src="/assets/coin-view.js?v=signet-proof-1"></script>
+<script src="/assets/coin-view.js?v=mainnet-1"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -361,19 +361,20 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
   <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
   <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
 </div></header>
-<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a href="https://satglyph-launch.vercel.app/launch">Launch a token</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
+<div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
 <main id="app"></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-g">
-    <div><h5>SatGlyph</h5><p>Token launches on Solana Devnet. Pixel artwork signed with SHRINCS on Bitcoin’s experimental post-quantum signet.</p></div>
-    <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a href="https://satglyph-launch.vercel.app/launch">Launch a token</a><a data-go="/docs">Docs</a></div>
+    <div><h5>SatGlyph</h5><p>Token issuance on Solana. Verifiable pixel artwork on SHRINCSnet.</p></div>
+    <div><h5>Product</h5><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Launch a token</a><a data-go="/docs">Docs</a></div>
     <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
     <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
   </div>
   <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca">CA · TBA</span></div>
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
-<script src="/assets/wallet.js"></script>
+<script src="/assets/wallet.js?v=mainnet-1"></script>
+<script src="/assets/issuance.js?v=mainnet-1"></script>
 
 <script>
 (() => {
@@ -503,7 +504,7 @@ const painted = () => (state.coins || []).filter(c => (c.paint || {}).status ===
 /* ---------------- routing ---------------- */
 const path = () => location.pathname.replace(/\/+$/, '') || '/';
 function go(p, sec){
-  const same = p === path();
+  const same = p === path() && !location.search;
   if (!same) history.pushState({}, '', p);
   $('#drawer').classList.remove('open');
   if (!(same && sec)){ render(); window.scrollTo({top: 0, behavior: 'instant'}); }
@@ -518,7 +519,8 @@ function render(){
   fx.forEach(f => { try { f(); } catch (e) {} }); fx = [];
   const p = path(), app = $('#app');
   $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.go === p && !a.dataset.sec));
-  if (p === '/') viewHome(app);
+  if (p === '/' && new URLSearchParams(location.search).has('launch')) viewCoin(app,new URLSearchParams(location.search).get('launch'));
+  else if (p === '/') viewHome(app);
   else if (p === '/launch') viewLaunch(app);
   else if (p === '/docs') viewDocs(app);
   else if (p.startsWith('/coin/')) viewCoin(app, p.slice(6));
@@ -528,10 +530,18 @@ function render(){
 
 /* ---------------- data ---------------- */
 async function loadCfg(){ state.cfg = await J('/api/config'); }
-async function loadCoins(){
-  const res=await J('/api/launches');
-  if(Array.isArray(res.coins)) state.coins=res.coins.filter(c=>c.origin==='SatGlyph' && c.launchTx);
-  if(path()==='/'){paintCoins();paintLive();}
+async function loadCoins(more=false){
+  if(state.loading || (more && !state.next)) return;
+  state.loading=true;
+  try{
+    const page=await SatGlyph.api('launches',more?{before:state.next}:{});
+    const mainnet=page.coins.filter(c=>c.network==='mainnet' && c.origin==='SatGlyph');
+    const rows=more?[...(state.coins||[]),...mainnet]:mainnet;
+    state.coins=Array.from(new Map(rows.map(c=>[c.launchTx,c])).values());
+    state.next=page.next;state.listError='';
+    if(more)state.paginated=true;
+  }catch(e){state.listError='Launch records could not be loaded.';}
+  finally{state.loading=false;paintCoins();paintLive();}
 }
 /* ---------------- home ---------------- */
 function viewHome(app){
@@ -539,37 +549,34 @@ function viewHome(app){
   <section class="hero" id="hero">
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="hero-emblem" role="img" aria-label="SatGlyph"><img src="/assets/logo.png?v=ddb84e9a" data-texture="/assets/card.png?v=34661472" alt=""></div>
-    <h1 class="h1" data-r style="--d:200">${lines('Launch a token.|<span class="g">Paint its pixels.</span>', 300, 120)}</h1>
-    <p class="lede" data-r style="--d:650">Launch on pump.fun using Solana Devnet. SatGlyph turns your logo into a picture on SHRINCSnet, a Bitcoin test network. Each pixel is painted with a post-quantum signed transaction.</p>
-    <div class="acts" data-r style="--d:800"><a class="bt lg gd" href="https://satglyph-launch.vercel.app/launch">Launch a token</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
+    <h1 class="h1" data-r style="--d:200">${lines('Solana tokens.|<span class="g">Post-quantum block art.</span>', 300, 120)}</h1>
+    <p class="lede" data-r style="--d:650">Launch a token on pump.fun. SatGlyph encodes its artwork in the fees of 441 transactions on SHRINCSnet. Each pixel carries a hash-based signature you can verify against the block.</p>
+    <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
     <div class="scrollcue" aria-hidden="true"></div>
   </section>
 
   <section class="sec" id="coins"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Confirmed SatGlyph launches appear here.</p></div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Project board.')}</h2><p class="sub" data-r style="--d:120">Finalized SatGlyph launches on Solana mainnet appear here.</p></div>
     <div class="cbar" data-r style="--d:160">
       <span>SatGlyph launches</span>
       <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ticker or mint" value="${esc(state.q)}" aria-label="Search coins" spellcheck="false"></label>
     </div>
-    <div id="clist"></div>
+    <div id="clist"></div><button type="button" class="bt sm ol" id="board-more" hidden>Load more</button>
   </div></section>
 
   <section class="sec" id="how"><div class="wrap">
     <div class="sh"><h2 class="h2" data-r>${lines('How it works.')}</h2></div>
     <div class="stack">
       <div class="st" style="--i:0"><div><div class="n">Artwork</div><h3>Upload your logo.</h3><p>Pick a name, a ticker and an image. The studio turns your logo into 441 colored squares. You can see exactly what you’ll publish before you sign.</p></div><div class="art"><canvas width="84" height="84" data-art="0"></canvas></div></div>
-      <div class="st" style="--i:1"><div><div class="n">pump.fun</div><h3>Launch your token.</h3><p>Connect a Solana Devnet wallet. Sign once to save the picture, then again to create the token on pump.fun. Your project appears on the board when Solana confirms it.</p></div><div class="art"><canvas width="84" height="84" data-art="1"></canvas></div></div>
-      <div class="st" style="--i:2"><div><div class="n">SHRINCSnet</div><h3>Watch it get painted.</h3><p>SatGlyph paints your logo on SHRINCSnet, a Bitcoin test network. Each square gets its color from a transaction fee. A post-quantum signature protects each brushstroke.</p></div><div class="art"><canvas width="84" height="84" data-art="2"></canvas></div></div>
+      <div class="st" style="--i:1"><div><div class="n">pump.fun</div><h3>Launch your token.</h3><p>Connect a Solana wallet. Sign once to save the picture, then again to create the token on pump.fun. Your project appears on the board when Solana confirms it.</p></div><div class="art"><canvas width="84" height="84" data-art="1"></canvas></div></div>
+      <div class="st" style="--i:2"><div><div class="n">SHRINCSnet</div><h3>Watch it get painted.</h3><p>SatGlyph paints your logo on SHRINCSnet. Each square gets its color from a transaction fee. A post-quantum signature protects each brushstroke.</p></div><div class="art"><canvas width="84" height="84" data-art="2"></canvas></div></div>
       <div class="st" style="--i:3"><div><div class="n">Proof</div><h3>Check the finished picture.</h3><p>Open your token page to follow confirmations. The proof links to the blocks and checks all 441 colors against your original picture. You can see whether they landed in one block or several.</p></div><div class="art"><canvas width="84" height="84" data-art="3"></canvas></div></div>
     </div>
   </div></section>
 
   <section class="sec paper" id="block"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one tile.</span>')}</h2><p class="sub" data-r style="--d:150">Replay a sample painting. Select a square to see how its transaction fee determines its color. See a finished painting: <a href="https://mempool.shrincsnet.com/block/0000006b620b9c91add320ecb974fca202f5e2c2ad26c179c83b679b32d16b10" target="_blank" rel="noopener noreferrer">KITEQA in block 1,463</a>.</p></div>
-    <div class="demo" data-r style="--d:200">
-      <div class="demo-h"><span>SatGlyph · <b id="dh">logo plan</b> · <b id="dn">0</b> / 441 pixels</span><button type="button" class="bt sm ol" id="replay">Replay</button></div>
-      <div class="demo-b"><div class="txl" id="txl"></div><div class="dblk"><canvas id="dcv" width="516" height="516"></canvas><div class="blabel"><span id="check-result">Compiler preview</span><span id="dr">row <b>0</b> / 21</span></div></div></div>
-    </div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one pixel.</span>')}</h2><p class="sub" data-r>Each transaction spends the output of the pixel before it. Its fee per virtual byte selects the color. A SHRINCS signature seals the spend.</p></div>
+    <div class="acts" data-r><a class="bt ol" href="https://mempool.shrincsnet.com/" target="_blank" rel="noopener noreferrer">Explore SHRINCSnet blocks</a><a class="bt ol" data-go="/docs" data-sec="paint">Read the painting protocol</a></div>
   </div></section>
 
   <section class="sec paper" id="numbers"><div class="wrap">
@@ -584,24 +591,24 @@ function viewHome(app){
   </div></section>
 
   <section class="cta"><h2 class="h2" data-r>${lines('Your logo.|<span style="color:var(--btc)">On chain.</span>')}</h2><p class="sub" data-r style="--d:150">Preview your picture, launch your token and follow the painting from your project page.</p>
-    <div class="acts" data-r style="--d:250"><a class="bt lg gd" href="https://satglyph-launch.vercel.app/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
+    <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
   let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
-  paintCoins(); paintLive(); hero(); stepArt(); demo(); counters();
+  $('#board-more').onclick=()=>loadCoins(!state.listError && !!state.next);
+  if(!state.coins)loadCoins();
+  paintCoins(); paintLive(); hero(); stepArt(); counters();
 }
 
 function paintCoins(){
   const el=$('#clist'); if(!el) return;
-  if(!state.coins){el.textContent='Loading launches…'; return;}
+  const more=$('#board-more');more.hidden=!state.next && !state.listError;more.textContent=state.listError?'Retry loading projects':'Load more';
+  if(!state.coins){el.textContent=state.listError || 'Loading launches…';return;}
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
-  if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" href="https://satglyph-launch.vercel.app/launch">Launch a token</a></div>';return;}
-  el.innerHTML='<div class="grid">'+rows.map(c=>SatGlyphCoin.card(c,'./coin/'+encodeURIComponent(c.mint)+'/','/coin/'+c.mint)).join('')+'</div>';
+  if(!rows.length){el.innerHTML=state.coins.length || state.next ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
+  el.innerHTML='<div class="grid">'+rows.map(c=>SatGlyphCoin.card(c,'?launch='+encodeURIComponent(c.launchTx))).join('')+'</div>';
 }
 function paintLive(){
-  const el=$('#live'); if(!el)return;
-  const testCount=state.coins?.filter(c=>c.network==='devnet').length || 0;
-  const liveCount=state.coins ? state.coins.length-testCount : '…';
-  el.innerHTML='<div><b>'+liveCount+'</b><span>Confirmed SatGlyph launches</span></div>'+(testCount ? '<div><b>'+testCount+'</b><span>Devnet launches</span></div>' : '');
+  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>'+(state.next?'Confirmed launches loaded':'Confirmed SatGlyph launches')+'</span></div>';
 }
 /* ---------------- hero ---------------- */
 /* the interference field: a lattice of tiles lit by two coherent sources, the fringes drift slowly */
@@ -647,47 +654,6 @@ function stepArt(){
     if (s === 3){ x.fillStyle = 'rgba(247,147,26,.9)'; x.fillRect(0, 81, 84, 3); }
   });
 }
-/* inside a block: transactions scroll by in mining order and each one lays its tile into the block */
-async function demo(){
-  const list=$('#txl'), cv=$('#dcv'), result=$('#check-result');
-  let active=true, timer=0, observer;
-  onStop(()=>{active=false;clearInterval(timer);observer?.disconnect();});
-  try{
-    const levels=demoLevels(), tiles=[];
-    for(let row=0;row<N;row++) for(let col=0;col<N;col++){
-      const i=(N-1-row)*N+col, level=levels[i];
-      tiles.push({...cellAt(i),s:4,row,column:col,color:COLORS[level],rate:RATE[level]});
-    }
-    result.textContent='SatGlyph · compiler preview';
-    const ctx=cv.getContext('2d'),g=cv.width/G,pad=Math.max(1,Math.floor(g/5));
-    const line=t=>'<div><i style="background:'+t.color+'"></i><span>Row '+(t.row+1)+' · pixel '+(t.column+1)+'</span><b>'+t.rate+' sat/vB</b></div>';
-    let count=0;
-    function paint(){
-      const end=Math.min(count+(calm()?tiles.length:4),tiles.length);
-      while(count<end){
-        const t=tiles[count++]; ctx.fillStyle=t.color;
-        ctx.fillRect(t.x*g+pad,cv.height-(t.y+t.s)*g+pad,t.s*g-2*pad,t.s*g-2*pad);
-        list.insertAdjacentHTML('beforeend',line(t));
-        if(list.children.length>26) list.firstChild.remove();
-      }
-      $('#dn').textContent=count;$('#dr').textContent='row '+Math.ceil(count/21)+' / 21';
-      if(count===tiles.length) clearInterval(timer);
-    }
-    function play(){
-      observer?.disconnect(); clearInterval(timer); count=0;list.replaceChildren();
-      ctx.fillStyle=BG;ctx.fillRect(0,0,cv.width,cv.height); paint();
-      if(count<tiles.length) timer=setInterval(paint,40);
-    }
-    cv.addEventListener('click',e=>{
-      const box=cv.getBoundingClientRect(), x=(e.clientX-box.left)*G/box.width,y=(box.bottom-e.clientY)*G/box.height;
-      const t=tiles.slice(0,count).find(t=>x>=t.x && x<t.x+t.s && y>=t.y && y<t.y+t.s);
-      if(t){clearInterval(timer); list.innerHTML=line(t); $('#dr').textContent='row '+(t.row+1)+' · pixel '+(t.column+1);}
-    });
-    $('#replay').onclick=play;
-    observer=new IntersectionObserver(events=>{if(events.some(e=>e.isIntersecting))play();});
-    observer.observe(cv);
-  }catch(e){ if(active) result.textContent='Preview unavailable'; }
-}
 /* figures count up the first time they are on screen */
 function counters(){
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); const el = e.target, n = +el.dataset.n, s = el.dataset.s || '', t0 = performance.now(), D = calm() ? 1 : 1600;
@@ -699,23 +665,25 @@ function counters(){
 function viewLaunch(app){
   const W = state.wiz;
   app.innerHTML = `<section class="pg"><div class="wrap">
-    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Preview and export a pixel plan here, or open the Devnet studio to publish your picture and launch a pump.fun token.</p><div class="acts"><a class="bt gd" href="https://satglyph-launch.vercel.app/launch">Open Devnet launch studio</a></div></div>
+    <div class="ph"><h1 class="h2" data-r>${lines('Launch a token.')}</h1><p data-r style="--d:120">Compile your artwork and launch a token on pump.fun with your Solana wallet. You can also export the pixel plan.</p></div>
     <div class="lay">
       <div>
-        <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview uses the same fee palette as the plan replay.</p>
+        <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview shows the colors encoded by the painting transactions.</p>
           <div class="drop" id="drop"><div class="pv" id="pv" style="${W.image ? `background-image:url(${W.image})` : ''}">${W.image ? '' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}</div><div><b>${W.image ? 'Replace the logo' : 'Add a logo'}</b><span>Square works best, bold shapes paint best. PNG, JPG, GIF or WebP, up to 15 MB. Drop it here or click.</span></div><input type="file" id="file" accept="image/*" class="off"></div>
           <div class="r2"><div class="fl"><label for="f-name">Name</label><input class="fi" id="f-name" maxlength="32" placeholder="Satoshi's Cat" value="${esc(W.name)}"></div>
             <div class="fl"><label for="f-symbol">Ticker</label><input class="fi mn" id="f-symbol" maxlength="10" placeholder="SCAT" value="${esc(W.symbol)}"></div></div>
-          <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" maxlength="500" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea></div>
+          <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" maxlength="280" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea></div>
           <div class="r2"><div class="fl"><label for="f-x">X link <i>optional</i></label><input class="fi" id="f-x" placeholder="https://x.com/…" value="${esc(W.x)}"></div>
-            <div class="fl"><label for="f-firstBuy">Existing mint <i>optional</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
+            <div class="fl"><label for="f-firstBuy">Existing mint <i>export only</i></label><input class="fi mn" id="f-firstBuy" placeholder="Solana mint address" value="${esc(W.firstBuy)}"></div></div>
         </div>
         <div class="box" data-r style="--d:240"><h3>Artwork fingerprint</h3><p>The studio hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p></div>
       </div>
       <div class="side" data-r style="--d:300">
         <div class="prev" id="prev"></div>
         <div class="box" style="margin:0"><div class="kv" id="sum"></div>
-          <button class="bt lg fw gd" id="go" type="button" style="margin-top:18px"></button>
+          <div id="issuance"><p class="nt">Solana mainnet · Two wallet signatures. The first publishes your artwork, title and story permanently. The second creates your pump.fun token with no initial buy. Each step costs SOL and shows its estimate before signing.</p>
+          <div data-details role="status" aria-live="polite" style="overflow-wrap:anywhere"></div><button class="bt lg fw gd" data-action type="button">Review token launch</button><button class="bt sm ol" data-reset type="button" hidden>Discard local draft</button><details><summary>Resume from an artwork transaction</summary><label class="fl">Finalized artwork signature<input class="fi" data-record spellcheck="false" autocomplete="off"></label><button class="bt sm ol" type="button" data-recover>Recover launch</button></details></div>
+          <button class="bt sm fw ol" id="go" type="button" style="margin-top:18px"></button>
           <p class="nt">The file is created in your browser. Only confirmed issuance creates a public launch record.</p>
           <div class="log ${state.log.length ? '' : 'off'}" id="log">${state.log.map(([m, c]) => `<div class="${c}">${esc(m)}</div>`).join('')}</div></div>
       </div>
@@ -731,6 +699,14 @@ function viewLaunch(app){
   $('#f-symbol').addEventListener('input', e => { W.symbol = e.target.value.replace(/[^A-Za-z0-9]/g, ''); e.target.value = W.symbol; paintPrev(); });
   $('#go').addEventListener('click', exportPlan);
   paintPrev(); paintBtn();
+  onStop(SatGlyph.mount($('#issuance'),()=>{
+    if(W.firstBuy.trim())throw Error('Clear the existing mint to create a new token.');
+    return {name:W.name.trim(),symbol:W.symbol.trim(),description:W.description.trim(),x:W.x.trim(),pixels:W.lv?artString(W.lv):''};
+  },draft=>{
+    for(const k of ['name','symbol','description','x']){W[k]=draft[k];$('#f-'+k).value=W[k];}
+    W.firstBuy='';$('#f-firstBuy').value='';W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
+    $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();$('#drop b').textContent='Replace the logo';paintPrev();
+  }));
 }
 /* the right column shows the block the coin will become, as the logo is added */
 function paintPrev(){
@@ -738,7 +714,7 @@ function paintPrev(){
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
   const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
-  $('#sum').innerHTML='<div><span>Plan mode</span><span>Offline compilation</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
+  $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
 function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
 async function exportPlan(){
@@ -755,10 +731,16 @@ async function exportPlan(){
 }
 /* ---------------- coin page ---------------- */
 async function viewCoin(app,mint){
-  app.innerHTML='<section class="pg"><div class="ph" role="status">Loading issuance record…</div></section>';
-  const c=await J('/api/coin?mint='+encodeURIComponent(mint));
-  if(path()!=='/coin/'+mint) return;
-  if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
+  app.innerHTML='<section class="pg"><div class="ph">Checking issuance on Solana mainnet…</div></section>';
+  let c={};try{
+    if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) {
+      const response=await fetch('https://raw.githubusercontent.com/cianmanrun/SHRINCS/main/data/details/'+encodeURIComponent(mint)+'.json');
+      const receipt=response.ok?await response.json():{};
+      if(receipt.mint===mint && receipt.network==='mainnet')c=await SatGlyph.api('coin',{tx:receipt.launchTx});
+    } else c=await SatGlyph.api('coin',{tx:mint});
+  }catch{}
+  if(new URLSearchParams(location.search).get('launch')!==mint && path()!=='/coin/'+mint)return;
+  if(c.origin!=='SatGlyph' || c.network!=='mainnet' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
   SatGlyphCoin.detail(app,c,copy);
 }
 /* ---------------- docs ---------------- */
@@ -767,20 +749,20 @@ function viewDocs(app){
   app.innerHTML = `<section class="pg"><div class="wrap">
     <div class="ph"><h1 class="h2" data-r>${lines('Docs.')}</h1><p data-r style="--d:120">Learn how to launch a token, how its picture is painted and how to check the proof.</p></div>
     <div class="faq" data-r style="--d:200">
-<details open><summary>What is SatGlyph?</summary><div><p>Launch a pump.fun token on Solana Devnet and follow its pixel painting on SHRINCSnet. The Solana record preserves the original image. The SHRINCSnet transactions carry the colors.</p></div></details>
+<details open><summary>What is SatGlyph?</summary><div><p>Launch a pump.fun token on Solana mainnet and follow its pixel painting on SHRINCSnet. The Solana record preserves the original image. The SHRINCSnet transactions carry the colors.</p></div></details>
 <details><summary>Where do I see my plan?</summary><div><p>The studio previews your artwork in your browser. The downloaded JSON contains the target network, palette and ordered rows.</p></div></details>
 <details><summary>How is an image converted?</summary><div><p>The browser crops a square and samples 441 positions. Corner colours estimate the background. Foreground brightness is quantized into fee bands.</p></div></details>
-<details><summary>What makes the painting post-quantum?</summary><div><p>Each painting input spends a Pay-to-Merkle-Root output through its SHRINCS signature branch. SHRINCS uses hash-based signatures designed to resist quantum attacks. This applies to the painting transactions on the experimental signet. Your Solana wallet uses its normal signature scheme.</p><p><a href="https://shrincsnet.com/">SHRINCSnet network and protocol</a></p></div></details>
+<details><summary>What makes the painting post-quantum?</summary><div><p>Each painting input spends a Pay-to-Merkle-Root output through its SHRINCS signature branch. SHRINCS uses hash-based signatures designed to resist quantum attacks. The artwork lives on SHRINCSnet, an experimental Bitcoin signet with its own blocks and explorer. Token issuance settles on Solana mainnet. Your Solana wallet uses its normal signature scheme.</p><p><a href="https://shrincsnet.com/">SHRINCSnet network and protocol</a></p></div></details>
 <details><summary>When is a picture verified?</summary><div><p>The verifier reads confirmed blocks, checks their transaction and witness commitments, verifies every SHRINCS signature, then compares each pixel fee with the color saved on Solana. The project page shows the block links and identifies paintings spread across several blocks.</p></div></details>
 <details id="paint"><summary>How are transactions arranged?</summary><div><p>Each row contains 21 pixel transactions followed by a booster. Rows proceed from bottom to top. Within each row, a pixel spends an output of the preceding transaction.</p></div></details>
 <details><summary>What sets a pixel colour?</summary><div><p>Divide the fee in satoshis by the virtual size in bytes. The renderer looks up the resulting band in the fee palette. A different fee can produce a different colour.</p></div></details>
 <details><summary>How is the fingerprint calculated?</summary><div><p>SHA-256 covers the UTF-8 JSON encoding of version, network, palette, width, height and pixels, in that order. Pixels are base-36 indices in reading order from the top left.</p></div></details>
-<details><summary>What can I inspect in the preview?</summary><div><p>The replay walks through the SatGlyph logo plan. Select a painted tile to read its row, column and target fee rate.</p></div></details>
+<details><summary>How do I inspect a finished painting?</summary><div><p>Open a token on the project board. Its painting record lists the confirmed transactions and links to the blocks that contain them.</p></div></details>
 <details><summary>How do I check a downloaded file?</summary><div><p>Run <code>node verify.cjs your-plan.json</code> using the verifier in the SatGlyph repository. It recalculates the artwork fingerprint from the exported fields.</p></div></details>
 <details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
-<details><summary>What appears on the launch board?</summary><div><p>Only confirmed SatGlyph issuance records belong in the SatGlyph collection.</p></div></details>
-<details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Open the token page to compare the published artwork with its signet proof.</p></div></details>
-<details><summary>What can I do today?</summary><div><p>Use the Devnet launch studio to create a token or export a plan locally. Visit the project board to check its Solana and SHRINCSnet records. The header links to the official X account. The CA will appear there when published.</p></div></details>
+<details><summary>What appears on the launch board?</summary><div><p>The board reads finalized Solana transactions and checks the SatGlyph issuance marker, artwork record and pump.fun creation instruction before listing a token.</p></div></details>
+<details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Community voting takes place outside the studio.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Connect a Solana wallet to publish the artwork and create a pump.fun token in two separately approved transactions. The first fee is spent even if you stop before creation. Your browser saves each signed step so you can resume with the same wallet. Follow the SHRINCSnet painting status on the token page. You can also export a local plan. The header links to the official X account. The CA will appear there when published.</p></div></details>
     </div></div></section>`;
 }
 
@@ -810,13 +792,12 @@ function setCa(ca){
   const cfg = loadCfg();
   await loadDemo();
   if (needsCfg) await cfg;
-  render(); document.body.classList.add('booted'); loadCoins();
-  if(location.hash==='#coins')requestAnimationFrame(()=>document.getElementById('coins')?.scrollIntoView());
+  render(); document.body.classList.add('booted');
   await cfg;
   const b = (state.cfg || {}).brand || {};
   setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }
   const poll = (state.cfg || {}).poll || {};
-  setInterval(() => { if (!document.hidden && path() === '/') loadCoins(); }, poll.coins_ms || 12000);
+  setInterval(() => { if (!document.hidden && path() === '/' && !location.search && !state.paginated) loadCoins(); }, 60000);
 })();
 })();
 </script>

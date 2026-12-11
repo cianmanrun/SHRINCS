@@ -41,7 +41,7 @@ html = html[:start] + """const J = async (u, o) => {
 routes = ['/', '/docs', '/launch']
 for record in json.loads((DATA / 'launches.json').read_text('utf8'))['coins']:
     detail = DATA / 'details' / (record['mint'] + '.json')
-    if record.get('origin') != 'SatGlyph' or not record.get('launchTx') or not detail.exists() or json.loads(detail.read_text('utf8')).get('origin') != 'SatGlyph':
+    if record.get('network') != 'mainnet' or record.get('origin') != 'SatGlyph' or not record.get('launchTx') or not detail.exists() or json.loads(detail.read_text('utf8')).get('origin') != 'SatGlyph':
         raise ValueError('A launch requires attributed detail and a confirmation transaction.')
     (OUT / 'data/details').mkdir(exist_ok=True)
     shutil.copyfile(detail, OUT / 'data/details' / detail.name)

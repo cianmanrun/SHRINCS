@@ -62,8 +62,8 @@ def signed(tx, amount, signer, one_time=False):
 
 def prepare(coin, funding, work, jobs=2):
     pixels,mint,receipt = coin['pixels'],coin['mint'],coin['launchTx']
-    if coin.get('origin')!='SatGlyph' or coin.get('network')!='devnet' or len(pixels)!=441 or any(ch not in '0123456789abcdefghi' for ch in pixels):
-        raise ValueError('Expected a finalized Devnet launch with 441 palette indices')
+    if coin.get('origin')!='SatGlyph' or coin.get('network')!='mainnet' or len(pixels)!=441 or any(ch not in '0123456789abcdefghi' for ch in pixels):
+        raise ValueError('Expected a finalized mainnet launch with 441 palette indices')
     work.mkdir(parents=True,exist_ok=True)
     digest = hashlib.sha256(('SatGlyph/paint/v1\n'+mint+'\n'+receipt+'\n'+pixels).encode()).digest()
     root = wallet('satglyph-painter-v1')

@@ -1,6 +1,6 @@
 # SatGlyph signet painter
 
-The painter reads finalized issuance records from the SatGlyph Solana Devnet service. It checks the SHRINCSnet chain checkpoint before spending any signet funds. A launch binds its mint, Solana issuance signature and 441 palette indices to a SHA-256 commitment. The funding split and every pixel carry that commitment.
+The painter reads finalized issuance records from the SatGlyph Solana mainnet service. It checks the SHRINCSnet chain checkpoint before spending any signet funds. A launch binds its mint, Solana issuance signature and 441 palette indices to a SHA-256 commitment. The funding split and every pixel carry that commitment.
 
 The scheduled workflow reserves one confirmed testnet output, signs 21 independent rows, publishes the transaction IDs and relays them. It checks every input witness against its previous output, the canonical block headers and witness commitments, then compares the fee color at every coordinate with the Solana artwork. A single-block result requires all 462 transactions in the same block. Mining time and block inclusion depend on the signet miners. The verifier reconstructs coordinates from transaction commitments.
 

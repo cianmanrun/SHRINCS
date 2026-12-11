@@ -41,7 +41,7 @@ jobs:
           mkdir -p signet/.runtime/signer/src/bin
           cp signet/sign.rs signet/.runtime/signer/src/bin/satglyph-sign.rs
           cargo build --manifest-path signet/.runtime/signer/Cargo.toml --release --bin satglyph-sign
-      - name: Paint finalized Devnet launches and check block proofs
+      - name: Paint finalized mainnet launches and check block proofs
         id: painter
         env:
           SATGLYPH_SIGNET_SEED: ${{ secrets.SATGLYPH_SIGNET_SEED }}
