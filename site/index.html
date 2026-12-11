@@ -332,6 +332,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
   .side{position:static}
   .demo-b{grid-template-columns:minmax(0,1fr)}
   .txl{height:240px}
+  #block .dblk{grid-row:1}
   .nums{grid-template-columns:1fr 1fr;row-gap:50px}.nb:nth-child(3){border-left:0}
   .facts{grid-template-columns:1fr 1fr}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}
   .ft-g{grid-template-columns:1fr 1fr}
@@ -575,7 +576,17 @@ function viewHome(app){
   </div></section>
 
   <section class="sec paper" id="block"><div class="wrap">
-    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one pixel.</span>')}</h2><p class="sub" data-r>Each transaction spends the output of the pixel before it. Its fee per virtual byte selects the color. A SHRINCS signature seals the spend.</p></div>
+    <div class="sh"><h2 class="h2" data-r>${lines('Inside a block.|<span class="g">One transaction, one pixel.</span>')}</h2><p class="sub" data-r>Watch the SatGlyph logo take shape, row by row. Each pixel gets its color from the transaction fee per virtual byte. A SHRINCS signature seals the spend.</p></div>
+    <div class="demo" data-r>
+      <div class="demo-h"><span>SatGlyph logo · <b id="pixel-count">0</b> / 441 pixels</span>
+        <div><button type="button" class="bt sm ol" id="pixel-play">Play</button> <button type="button" class="bt sm ol" id="pixel-replay">Replay</button></div>
+      </div>
+      <div class="demo-b"><div class="txl" id="pixel-feed" aria-label="Pixel fee rates"></div>
+        <div class="dblk"><canvas id="pixel-film" width="516" height="516" role="img" aria-label="SatGlyph logo assembled from 441 fee-colored pixels"></canvas>
+          <div class="blabel"><span>Fee encoding</span><span id="pixel-row">Row 0 / 21</span></div>
+        </div>
+      </div>
+    </div>
     <div class="acts" data-r><a class="bt ol" href="https://mempool.shrincsnet.com/" target="_blank" rel="noopener noreferrer">Explore SHRINCSnet blocks</a><a class="bt ol" data-go="/docs" data-sec="paint">Read the painting protocol</a></div>
   </div></section>
 
@@ -595,7 +606,7 @@ function viewHome(app){
   let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
   $('#board-more').onclick=()=>loadCoins(!state.listError && !!state.next);
   if(!state.coins)loadCoins();
-  paintCoins(); paintLive(); hero(); stepArt(); counters();
+  paintCoins(); paintLive(); hero(); stepArt(); blockFilm(); counters();
 }
 
 function paintCoins(){
@@ -653,6 +664,56 @@ function stepArt(){
     if (s === 0){ x.fillStyle = COLORS[16]; x.fillRect(40, 40, 3, 3); }
     if (s === 3){ x.fillStyle = 'rgba(247,147,26,.9)'; x.fillRect(0, 81, 84, 3); }
   });
+}
+function blockFilm(){
+  const canvas=$('#pixel-film'), feed=$('#pixel-feed'), play=$('#pixel-play'), counter=$('#pixel-count'), rowLabel=$('#pixel-row');
+  const ctx=canvas.getContext('2d'), unit=canvas.width/G, levels=demoLevels(), total=N*N;
+  let count=0, timer=0, visible=false, paused=false;
+
+  function stop(){
+    clearInterval(timer); timer=0;
+    play.textContent=count===total?'Play again':count?'Resume':'Play';
+  }
+  function clear(){
+    stop(); count=0; feed.replaceChildren(); counter.textContent='0'; rowLabel.textContent='Row 0 / '+N;
+    ctx.fillStyle=BG; ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+  function draw(batch){
+    const end=Math.min(total,count+batch);
+    while(count<end){
+      const row=Math.floor(count/N), col=count%N, index=(N-1-row)*N+col;
+      const level=levels[index], color=COLORS[level], tile=cellAt(index);
+      ctx.fillStyle=color; ctx.fillRect(tile.x*unit+1,canvas.height-(tile.y+4)*unit+1,4*unit-2,4*unit-2);
+      count++;
+      if(count>end-24){
+        feed.insertAdjacentHTML('beforeend','<div><i style="background:'+color+'"></i><span>Row '+(row+1)+' · pixel '+(col+1)+'</span><b>'+RATE[level]+' sat/vB</b></div>');
+        if(feed.childElementCount>24) feed.firstElementChild.remove();
+      }
+    }
+    feed.scrollTop=feed.scrollHeight;
+    counter.textContent=count; rowLabel.textContent='Row '+Math.ceil(count/N)+' / '+N;
+    if(count===total) stop();
+  }
+  function start(){
+    if(timer || count===total) return;
+    play.textContent='Pause'; timer=setInterval(()=>draw(2),55);
+  }
+  function sync(){
+    if(!visible || document.hidden || paused){stop();return;}
+    start();
+  }
+  play.onclick=()=>{
+    if(timer){paused=true;stop();return;}
+    if(count===total) clear();
+    paused=false;start();
+  };
+  $('#pixel-replay').onclick=()=>{clear();paused=false;start();};
+  clear();
+  if(calm()) draw(total);
+  const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();});
+  observer.observe(canvas);
+  document.addEventListener('visibilitychange',sync);
+  onStop(()=>{stop();observer.disconnect();document.removeEventListener('visibilitychange',sync);});
 }
 /* figures count up the first time they are on screen */
 function counters(){
