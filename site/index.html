@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SatGlyph · Draw with transactions</title>
 <meta name="description" content="Compile artwork into a pixel plan and verify its fingerprint.">
-<meta name="theme-color" content="#141515">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SatGlyph · Draw with transactions">
 <meta property="og:description" content="Compile artwork into a pixel plan and verify its fingerprint.">
 <meta property="og:url" content="https://cianmanrun.github.io/SHRINCS/">
-<meta property="og:image" content="/assets/card.png">
+<meta property="og:image" content="/assets/card.png?v=34661472">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/assets/card.png">
-<link rel="icon" href="/assets/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="/assets/touch.png">
-<link rel="preload" href="/assets/touch.png" as="image">
+<meta name="twitter:image" content="/assets/card.png?v=34661472">
+<link rel="icon" href="/assets/favicon.png?v=34661472" type="image/png">
+<link rel="apple-touch-icon" href="/assets/touch.png?v=34661472">
+<link rel="preload" href="/assets/touch.png?v=34661472" as="image">
 
 
 <link href="/assets/fonts.css" rel="stylesheet">
@@ -354,7 +354,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
-  <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/assets/logo.png" alt="" width="30" height="30">SatGlyph</a>
+  <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/assets/logo.png?v=34661472" alt="" width="30" height="30">SatGlyph</a>
   <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Studio</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
   <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" aria-disabled="true" title="X · TBA" target="_blank" rel="noopener" aria-label="SatGlyph on X · TBA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button">Open studio</button><button class="menu" id="menu" aria-label="Menu" type="button"><i></i></button></div>
 </div></header>
@@ -486,7 +486,7 @@ function thumb(art, px = 172){
    (the ₿ glyph only if the logo cannot be read) */
 const DEMO = {lv: null};
 const demoLevels = () => DEMO.lv || (DEMO.lv = glyphArt('₿'));
-async function loadDemo(){ try { DEMO.lv = quantize(await loadImg('/assets/touch.png')); } catch (e) {} }
+async function loadDemo(){ try { DEMO.lv = quantize(await loadImg('/assets/touch.png?v=34661472')); } catch (e) {} }
 
 /* ---------------- state ---------------- */
 const state = {launches: [], cfg: null, coins: null, stats: null, q: '', tab: 'new', wallet: null, token: null, wiz: fresh(), launching: false, log: [], result: null};

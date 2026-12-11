@@ -1,8 +1,8 @@
 /* SatGlyph research-desk theme */
 :root{
-  --bg:#141515;color-scheme:dark;--fg:#efece6;--ink:#efece6;--mute:#c2beb5;--dim:#a9a59c;--line:#474641;
-  --card:#1d1e1e;--card2:#292720;--paper:#191a1a;--inkm:#c2beb5;--btc:#ecc974;--q:#e1bf70;
-  --gold:#f4b728;--cream:#292720;--sans:Arimo,Arial,Helvetica,sans-serif;
+  --bg:#000000;color-scheme:dark;--fg:#efece6;--ink:#efece6;--mute:#c2beb5;--dim:#a9a59c;--line:#474641;
+  --card:#000000;--card2:#100f0c;--paper:#000000;--inkm:#c2beb5;--btc:#ecc974;--q:#e1bf70;
+  --gold:#f4b728;--cream:#100f0c;--sans:Arimo,Arial,Helvetica,sans-serif;
   --mono:Cousine,"Courier New",monospace;--serif:Tinos,"Times New Roman",Times,serif;--r:2px
 }
 html{scrollbar-color:var(--gold) var(--bg);scroll-padding-top:54px}
@@ -58,3 +58,5 @@ body{font:13px/1.5 var(--sans);letter-spacing:0}
 
 .fi::placeholder,.find input::placeholder{color:var(--dim)}
 .paper .live,.nb+.nb,.ft-b{border-color:var(--line)}
+
+body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
