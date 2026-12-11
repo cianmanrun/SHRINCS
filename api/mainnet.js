@@ -182,7 +182,7 @@ async function issueRecord(sig){
    const settled=await firstBuy.receipt(rpc,d,ref);requireValue(settled,'Missing conversion receipt.');
    purchase={firstBuyLamports:d.firstBuyLamports,swapTx:settled.signature,swapFee:settled.fee,convertedWBTC:settled.credit,firstBuyTokens:balance.uiTokenAmount.uiAmountString};
  }
- return {...purchase,x:d.x,origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:imageUrl(ref),launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:withRewards,quote:withRewards?'WBTC':'SOL',quoteMint:withRewards?WBTC.toBase58():null,creatorFeeBps:withRewards?100:null,rewardAddress};
+ return {paintingQueue:{stage:'queued',queuedAt:tx.blockTime,source:sig},...purchase,x:d.x,origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:imageUrl(ref),launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:withRewards,quote:withRewards?'WBTC':'SOL',quoteMint:withRewards?WBTC.toBase58():null,creatorFeeBps:withRewards?100:null,rewardAddress};
 }
 function imageUrl(record){
  return base+'?op=image&record='+record+'&v=2';

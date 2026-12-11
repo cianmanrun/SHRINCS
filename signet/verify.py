@@ -62,7 +62,8 @@ def verify(coin,manifest):
     def endpoints(row):return [status(row[0]),status(row[-1])]
     with ThreadPoolExecutor(max_workers=4) as pool:ends=list(pool.map(endpoints,rows))
     heights=[v['block_height'] for pair in ends for v in pair if v.get('confirmed')]
-    if not heights:return {'stage':'broadcast','confirmed':0,'blocks':[]}
+    cells=[None]*441
+    if not heights:return {'stage':'broadcast','confirmed':0,'blocks':[], 'cells':cells}
     blocks={};txs={}
     for height in range(min(heights),max(heights)+1):
         block_hash=value('/block-height/'+str(height))
@@ -80,10 +81,11 @@ def verify(coin,manifest):
             if col<21:
                 check(len(tx.vout)==2 and tx.vout[1].nValue==0 and tx.vout[1].scriptPubKey==CScript([OP_RETURN,b'SG1'+digest+bytes([20-n,col])]),'Incorrect pixel location')
                 fee=prev.nValue-sum(o.nValue for o in tx.vout)
+                cells[(20-n)*21+col]=[fee,tx.get_vsize(),height]
                 check(bisect.bisect_right(BANDS,fee/tx.get_vsize())-1==int(pixels[(20-n)*21+col],36),'Pixel fee band mismatch')
             parent,index=tx,0;used.add(height);verified+=1
     stage=('verified' if len(used)==1 else 'multiple-blocks') if verified==462 else 'confirming'
-    return {'stage':stage,'confirmed':verified,'blocks':[{'height':h,'hash':blocks[h]} for h in sorted(used)]}
+    return {'stage':stage,'confirmed':verified,'cells':cells,'blocks':[{'height':h,'hash':blocks[h]} for h in sorted(used)]}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

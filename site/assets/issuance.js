@@ -54,7 +54,7 @@ window.SatGlyph = (() => {
       if(s?.record) link('Artwork transaction','https://explorer.solana.com/tx/'+s.record);
       if(s?.swap) link('Conversion transaction','https://explorer.solana.com/tx/'+s.swap);
       if(s?.pending) link('Pending transaction','https://explorer.solana.com/tx/'+s.pending.id);
-      if(s?.receipt){link('Trade on pump.fun','https://pump.fun/coin/'+s.mint);link('View mint','https://explorer.solana.com/address/'+s.mint);link('Issuance transaction','https://explorer.solana.com/tx/'+s.receipt);}
+      if(s?.receipt){link('Track your painting','/?launch='+encodeURIComponent(s.receipt));link('Trade on pump.fun','https://pump.fun/coin/'+s.mint);link('View mint','https://explorer.solana.com/address/'+s.mint);link('Issuance transaction','https://explorer.solana.com/tx/'+s.receipt);}
       action.hidden=!!s?.receipt;
       action.textContent=!owner?'Connect wallet':s?.pending?'Check transaction':(preview?'Sign ':'Review ')+(nextStage(s)==='issue' && s?.draft.firstBuyLamports?'creation and first buy':labels[nextStage(s)]);
     }

@@ -353,8 +353,10 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="/assets/desk.css?v=portrait-1">
 <link rel="stylesheet" href="/assets/coin-view.css?v=board-scroll-1">
-<script src="/assets/signet-proof.js?v=1"></script>
-<script src="/assets/coin-view.js?v=launch-2"></script>
+<link rel="stylesheet" href="/assets/pixel-tools.css?v=1">
+<script src="/assets/pixel-tools.js?v=1"></script>
+<script src="/assets/signet-proof.js?v=2"></script>
+<script src="/assets/coin-view.js?v=pixel-3"></script>
 </head>
 <body>
 <header class="hd" id="hd"><div class="wrap hd-in">
@@ -376,7 +378,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
 <script src="/assets/live-ca.js"></script>
 <script src="/assets/wallet.js?v=mainnet-1"></script>
-<script src="/assets/issuance.js?v=launch-3"></script>
+<script src="/assets/issuance.js?v=queue-4"></script>
 
 <script>
 (() => {
@@ -608,7 +610,7 @@ function viewHome(app){
         </div>
       </div>
     </div>
-    <div class="acts" data-r><a class="bt ol" href="https://mempool.shrincsnet.com/" target="_blank" rel="noopener noreferrer">Explore SHRINCSnet blocks</a><a class="bt ol" data-go="/docs" data-sec="paint">Read the painting protocol</a></div>
+    <div class="acts" data-r><a class="bt ol" href="https://mempool.shrincsnet.com/" target="_blank" rel="noopener noreferrer">Explore SHRINCSnet blocks</a><a class="bt ol" data-go="/coin/7jDR96dYTNaAecY8MywUqsy3Z76v24cXBq7b27qDyGXg">Inspect Tideglass Buoy pixels</a><a class="bt ol" data-go="/docs" data-sec="paint">Read the painting protocol</a></div>
   </div></section>
 
   <section class="sec paper" id="numbers"><div class="wrap">
@@ -786,12 +788,13 @@ function viewLaunch(app){
       <div>
         <div class="box" data-r style="--d:180"><h3>The artwork</h3><p>Choose a title and upload the source image. The preview shows the colors encoded by the painting transactions.</p>
           <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a token logo"><div class="pv" id="pv" style="${W.image ? `background-image:url(${W.image})` : ''}">${W.image ? '' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>'}</div><div><b>${W.image ? 'Replace the logo' : 'Add a logo'}</b><span>Square works best, bold shapes paint best. PNG, JPG, GIF or WebP, up to 15 MB. Drop it here or click.</span></div><input type="file" id="file" accept="image/*" class="off"></div>
+          <button id="edit-pixels" type="button" class="bt sm ol" hidden>Edit pixels</button>
           <div class="r2"><div class="fl"><label for="f-name">Name</label><input class="fi" id="f-name" maxlength="32" placeholder="Satoshi's Cat" value="${esc(W.name)}"></div>
             <div class="fl"><label for="f-symbol">Ticker</label><input class="fi mn" id="f-symbol" maxlength="10" placeholder="SCAT" value="${esc(W.symbol)}"></div></div>
           <div class="fl"><label for="f-description">Story <i>optional</i></label><textarea class="fi" id="f-description" aria-describedby="story-size" maxlength="500" placeholder="One or two sentences about the coin">${esc(W.description)}</textarea><small id="story-size"></small></div>
           <div class="r2"><div class="fl"><label for="f-x">X link <i>optional</i></label><input class="fi" id="f-x" placeholder="https://x.com/…" value="${esc(W.x)}"></div>
             <div class="fl"><label for="f-firstBuy">First buy <i>optional · SOL</i></label><input class="fi mn" id="f-firstBuy" inputmode="decimal" autocomplete="off" aria-describedby="buy-help" placeholder="0" value="${esc(W.firstBuy)}"></div></div>
-        <p class="nt" id="buy-help">Leave at 0 to launch without buying. A positive amount converts SOL to WBTC in your wallet, then buys tokens in the creation transaction. Keep extra SOL for fees and account rent.</p></div><div class="box" data-r style="--d:240"><h3>Holder rewards</h3><p>New launches pair with Wormhole WBTC on Solana. The full 1% creator fee goes to the token’s holder rewards account. Trading activity funds WBTC rewards. Pump.fun determines eligibility and distributions.</p></div><div class="box" data-r><h3>Artwork fingerprint</h3><p>SatGlyph hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p></div>
+        <p class="nt" id="buy-help">Leave at 0 to launch without buying. A positive amount converts SOL to WBTC in your wallet, then buys tokens in the creation transaction. Keep extra SOL for fees and account rent.</p></div><div class="box" data-r style="--d:240"><h3>Holder rewards</h3><p>New launches pair with Wormhole WBTC on Solana. The full 1% creator fee goes to the token’s holder rewards account. Trading activity funds WBTC rewards. Pump.fun determines eligibility and distributions.</p></div><div class="box" data-r><h3>Artwork fingerprint</h3><p>SatGlyph hashes the pixel values, network, dimensions and palette version. A single changed pixel produces a different fingerprint. The signet verifier checks those same colors after the painting confirms.</p><output id="art-digest"></output></div>
       </div>
       <div class="side" data-r style="--d:300">
         <div class="prev" id="prev"></div>
@@ -803,7 +806,25 @@ function viewLaunch(app){
           <div class="log ${state.log.length ? '' : 'off'}" id="log">${state.log.map(([m, c]) => `<div class="${c}">${esc(m)}</div>`).join('')}</div></div>
       </div>
     </div></div></section>`;
-  const setImg = async f => { if (!f) return; if (!/^image\//.test(f.type)) return toast('That is not an image'); if (f.size > 15_000_000) return toast('The image is larger than 15 MB'); try { W.lv = fitArt(await loadImg(await coinImage(f))); W.image = blockImage(W.lv); } catch (e) { return toast(e.message || 'The image could not be read'); } $('#pv').style.backgroundImage = `url(${W.image})`; $('#pv').innerHTML = ''; $('#drop b').textContent = 'Replace the logo'; paintPrev(); };
+  const updateArt = levels => {
+    W.lv=levels; W.image=blockImage(levels);
+    $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();
+    $('#drop b').textContent='Replace the logo';paintPrev();
+    $('#edit-pixels').dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  let uploadVersion=0;
+  const setImg = async file => {
+    if (!file) return;
+    const version=++uploadVersion;
+    if (!file.type.startsWith('image/')) return toast('Choose an image file.');
+    if (file.size>15000000) return toast('The image is larger than 15 MB.');
+    try {
+      const source=await coinImage(file), levels=fitArt(await loadImg(source));
+      if (version!==uploadVersion || !app.contains(drop)) return;
+      W.sourceImage=source;updateArt(levels);
+    } catch(e) { toast(e.message || 'The image could not be read.'); }
+  };
+  $('#edit-pixels').onclick=()=>SatGlyphPixels.edit(W,updateArt);
   const drop = $('#drop');
   drop.addEventListener('keydown',e=>{if(e.key==='Enter' || e.key===' '){e.preventDefault();$('#file').click();}});
   drop.addEventListener('click', e => { if (e.target.id !== 'file') $('#file').click(); });
@@ -825,7 +846,7 @@ function viewLaunch(app){
     return {...(firstBuyLamports?{firstBuyLamports}:{}),name:W.name.trim(),symbol:W.symbol.trim(),description:W.description.trim(),x:W.x.trim(),pixels:W.lv?artString(W.lv):''};
   },draft=>{
     for(const k of ['name','symbol','description','x']){W[k]=draft[k];$('#f-'+k).value=W[k];}
-    W.firstBuy=String((draft.firstBuyLamports||0)/1e9);$('#f-firstBuy').value=W.firstBuy;W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
+    W.firstBuy=String((draft.firstBuyLamports||0)/1e9);$('#f-firstBuy').value=W.firstBuy;if (!W.lv || artString(W.lv)!==draft.pixels) W.sourceImage=null;W.lv=artLevels(draft.pixels);W.image=blockImage(W.lv);
     $('#pv').style.backgroundImage='url('+W.image+')';$('#pv').replaceChildren();$('#drop b').textContent='Replace the logo';paintPrev();
   }));
 }
@@ -834,19 +855,33 @@ function paintPrev(){
   const el = $('#prev'); if (!el) return; const W = state.wiz;
   el.innerHTML = `<div class="prev-top"><div class="pv" style="${W.image ? `background-image:url(${W.image})` : ''}"></div><div><b>${esc(W.name || 'Your coin')}</b><span>$${esc(W.symbol || 'TICKER')} · SatGlyph · 21 × 21</span></div></div>
     <div class="pblk"><canvas id="pcv" width="344" height="344"></canvas><p>${W.lv ? 'Artwork preview in the transaction fee palette.' : 'Add a logo to see the block it becomes.'}</p></div>`;
+  $('#edit-pixels').hidden=!W.lv;
+  const digestField=$('#art-digest');
+  if (W.lv) {
+    const artwork=planArtwork(W.lv);
+    if (digestField.dataset.pixels!==artwork.pixels) {
+      digestField.dataset.pixels=artwork.pixels;digestField.textContent='Calculating…';
+      planHash(artwork).then(hash=>{if (digestField.dataset.pixels===artwork.pixels) digestField.textContent=hash;});
+    }
+  }
   const cv = $('#pcv'); if (W.lv) drawArt(cv, W.lv); else { const x = cv.getContext('2d'); x.fillStyle = BG; x.fillRect(0, 0, 344, 344); }
   $('#story-size').textContent=new TextEncoder().encode(W.description).length+' / 500 UTF-8 bytes';
   $('#sum').innerHTML='<div><span>Token issuance</span><span>pump.fun · Solana mainnet</span></div><div><span>Pair</span><span>WBTC</span></div><div><span>Creator fee</span><span>1% to holders</span></div><div><span>First buy</span><span>'+esc(W.firstBuy.trim() || '0')+' SOL</span></div><div><span>Artwork</span><span>441 pixels</span></div><div><span>Plan</span><span>21 rows + 21 boosters</span></div><div><span>Fingerprint</span><span>SHA-256</span></div>';
 }
 function paintBtn(){ const b=$('#go'); if(b) b.textContent='Export glyph plan'; }
+function planArtwork(levels){
+  return {version:'satglyph-1',network:'unassigned',palette:'satglyph-fee-v1',width:21,height:21,pixels:artString(levels)};
+}
+async function planHash(artwork){
+  const bytes=new TextEncoder().encode(JSON.stringify(artwork));
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function exportPlan(){
   const w=state.wiz;
   if(!w.lv || !w.name.trim()) return toast('Add artwork and a title first.');
   const mint=String(w.existingMint || '').trim();
   if(mint && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return toast('Check the mint address.');
-  const artwork={version:'satglyph-1',network:'unassigned',palette:'satglyph-fee-v1',width:21,height:21,pixels:artString(w.lv)};
-  const bytes=new TextEncoder().encode(JSON.stringify(artwork));
-  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const artwork=planArtwork(w.lv),hash=await planHash(artwork);
   const rows=Array.from({length:21},(_,i)=>({row:20-i,pixels:w.lv.slice((20-i)*21,(21-i)*21).map(level=>({level,targetSatPerVbyte:RATE[level]})),boosterSlots:1}));
   const blob=new Blob([JSON.stringify({artwork,sha256:hash,title:w.name,ticker:w.symbol,description:w.description,x:w.x,mint,rows},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob),link=document.createElement('a'); link.href=url; link.download='satglyph-'+hash.slice(0,12)+'.json'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),3000); toast('Glyph plan exported.');

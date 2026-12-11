@@ -1,4 +1,5 @@
 """Process verified SatGlyph mainnet launches on the experimental SHRINCSnet signet."""
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -72,26 +73,45 @@ def discover():
 def initial(coin):
     text='\n'.join(['SatGlyph/paint/v1',coin['mint'],coin['launchTx'],coin['pixels']])
     return dict(version=1,network='shrincsnet-signet',mint=coin['mint'],launchTx=coin['launchTx'],
-                commitment=hashlib.sha256(text.encode()).hexdigest(),stage='waiting',confirmed=0,blocks=[])
+                queuedAt=coin['createdAt'],commitment=hashlib.sha256(text.encode()).hexdigest(),stage='queued',confirmed=0,blocks=[])
+
+def checked_at():
+    return int(datetime.now(timezone.utc).timestamp())
+
+def funding_status(receipt,path,address,utxos,reason):
+    receipt.update(stage='waiting',checkedAt=checked_at(),fundingReason=reason)
+    receipt.pop('funding',None)
+    save(path,receipt)
+    largest=max((u['value'] for u in utxos),default=0)
+    note=f"SHRINCSnet painter needs signet funds. Largest confirmed input: {largest} signet sats. Operator address: {address}."
+    print('::warning title=Painting funds needed::'+note,flush=True)
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out:
+            print(note,file=out)
+    commit('Update signet funding check')
 
 def process(coin, receipt, path):
     work=Path('signet/work')/coin['mint']
     if receipt.get('rows') and status(receipt['split']).get('confirmed'):
         result=verify(coin,receipt)
-        receipt.update(result)
+        receipt.update(result,checkedAt=checked_at())
         save(path,receipt)
         commit('Refresh confirmed SHRINCSnet painting proof')
         if result['stage'] in FINAL:return
         if not receipt.get('funding'):return
+        # Known row tails imply the explorer has accepted each prefix. An interrupted
+        # relay rebuilds only when at least one row is missing from the network.
+        if all(status(row[-1]) for row in receipt['rows']):return
+    address=encode_segwit_address('tb',2,wallet('satglyph-painter-v1')[1].merkle_root)
     if 'funding' not in receipt:
-        tree=wallet('satglyph-painter-v1')[1]
-        address=encode_segwit_address('tb',2,tree.merkle_root)
         r=api('/address/'+address+'/utxo');r.raise_for_status()
         utxos=sorted((u for u in r.json() if u['status']['confirmed']),key=lambda u:u['value'],reverse=True)
-        if not utxos:return
+        if not utxos:
+            funding_status(receipt,path,address,utxos,'no-confirmed-input');return
         u=utxos[0]
         receipt['funding']={'txid':u['txid'],'index':u['vout']}
-        receipt['stage']='reserved'
+        receipt.update(stage='reserved',checkedAt=checked_at())
+        receipt.pop('fundingReason',None)
         save(path,receipt);commit('Reserve a signet input before signing')
     source=receipt['funding']
     tx=json.loads(value('/tx/'+source['txid']))
@@ -100,8 +120,7 @@ def process(coin, receipt, path):
         prepare(coin,tx,work,max(1,min(4,os.cpu_count() or 1)))
     except ValueError as e:
         if str(e)!='More signet test funds needed for the row budgets':raise
-        receipt.pop('funding');receipt['stage']='waiting'
-        save(path,receipt);commit('Mark painting as waiting for signet funds')
+        funding_status(receipt,path,address,[{'value':tx['vout'][source['index']]['value']}],'input-too-small')
         return
     manifest=read(work/'manifest.json')
     if receipt.get('rows') and receipt['rows']!=manifest['rows']:raise ValueError('Reserved plan changed')
@@ -110,7 +129,7 @@ def process(coin, receipt, path):
     relay(work)
     receipt['stage']='broadcast'
     save(path,receipt);commit('Record accepted painting transactions')
-    receipt.update(verify(coin,receipt))
+    receipt.update(verify(coin,receipt),checkedAt=checked_at())
     save(path,receipt);commit('Verify painting against confirmed blocks')
 
 def run():
@@ -128,7 +147,7 @@ def run():
         jobs.append((coin,rec,path))
     if jobs:
         commit('Queue finalized launches for signet painting')
-        process(*min(jobs,key=lambda job:0 if job[1].get('funding') else 1))
+        process(*min(jobs,key=lambda job:(not bool(job[1].get('funding')),job[1].get('checkedAt',0),job[0]['createdAt'])))
     else:print('All indexed paintings are confirmed.')
 
 if __name__=='__main__':run()
