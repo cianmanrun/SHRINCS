@@ -60,16 +60,33 @@ body{font:13px/1.5 var(--sans);letter-spacing:0}
 .paper .live,.nb+.nb,.ft-b{border-color:var(--line)}
 
 body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:72px 20px 36px}
-.hero-wordmark{position:relative;display:grid;place-items:center;width:min(82vw,790px);height:clamp(138px,17vw,200px);margin:0 auto 8px}
-.hero-wordmark canvas{position:absolute;inset:0;width:100%;height:100%}
-.hero-wordmark span{font:bold clamp(52px,11vw,165px)/1 Arial,sans-serif;letter-spacing:-.045em;color:var(--fg)}
-.hero-wordmark.ready span{visibility:hidden}
-.hero .h1,.hero .lede,.hero .acts{align-self:center}
-.hero .h1{max-width:100%;font-size:clamp(26px,3.3vw,48px);line-height:1.05;text-wrap:balance}
-.hero .acts{justify-content:center}
-@media(max-width:700px){
-  .hero{padding:65px 12px 28px}
-  .hero-wordmark{height:clamp(94px,25vw,145px);margin-bottom:8px}
-  .hero .lede,.hero .acts{margin-top:12px}
-}
+/* The landing page uses one centered emblem above a two-line research headline. */
+body:has(.hero){--bg:#000;--fg:#f3f3f5;--ink:#f3f3f5;--mute:#b8b8c0;--line:#37373b;--card:#1d1d20;--paper:#101012;--cream:#212124;--gold:#aaaab2;--btc:#e6e6ea;--serif:"Segoe UI",Arial,sans-serif;--sans:"Segoe UI",Arial,sans-serif}
+body:has(.hero) .hd{background:#19191b;border-color:#313135}
+body:has(.hero) .hd-in{height:58px}
+body:has(.hero) .nav a{color:#cccbd1;text-decoration:none}
+body:has(.hero) .nav a.on,body:has(.hero) .nav a:hover{color:white}
+body:has(.hero) .brand{font:650 18px/1 var(--sans);letter-spacing:-.04em}
+body:has(.hero) .bt{border-radius:999px;background:#27272a;border-color:#45454a;color:#eee}
+body:has(.hero) .bt.gd,body:has(.hero) #connect{background:#f3f3f4;color:#181819;border-color:#f3f3f4}
+body:has(.hero) .drawer{top:58px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;isolation:isolate;min-height:0;padding:clamp(96px,9vw,132px) 20px clamp(48px,6vw,84px);gap:0;border-bottom:1px solid #303034;background:radial-gradient(ellipse at 50% 35%,#202023 0%,#101012 62%,#000 94%)}
+.hero::before{content:"";inset:-8%;z-index:-1;pointer-events:none;background:url("contours.webp") center/cover no-repeat;opacity:.48;mask-image:linear-gradient(#000 62%,transparent 96%);animation:sg-contours 30s ease-in-out infinite alternate}
+@keyframes sg-contours{from{transform:translate(-1.4%,0) rotate(-1deg)}to{transform:translate(1.4%,1%) rotate(1deg)}}
+.hero #field{z-index:-1;opacity:.35}
+.hero-emblem{width:clamp(148px,15vw,212px);aspect-ratio:328/208;position:relative;margin:0 auto clamp(16px,2vw,27px);filter:drop-shadow(0 9px 7px #0009)}
+.hero-emblem img,.hero-emblem svg{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.hero-emblem.ready img{visibility:hidden}
+.hero .h1{align-self:center;max-width:100%;margin:0;color:#f6f6f7;font:700 clamp(33px,5.5vw,83px)/1.02 var(--sans);letter-spacing:-.065em}
+.hero .h1 .g{color:#a7a7af}
+.hero .lede{margin:20px auto 0;max-width:60ch;font:400 clamp(15px,1.25vw,18px)/1.6 var(--sans);color:#c1c1c8;text-wrap:pretty}
+.hero .acts{align-self:center;justify-content:center;margin-top:24px;gap:10px}
+.hero .acts .bt{height:42px;padding:0 19px;font-size:14px}
+body:has(.hero) .sec .h2,body:has(.hero) .cta .h2{font:650 clamp(25px,3vw,40px)/1.12 var(--sans);letter-spacing:-.045em}
+body:has(.hero) .h2 .g{color:#a7a7af}
+body:has(.hero) :is(.empty,.box,.st,.demo,.find,.cc){border-radius:12px}
+body:has(.hero) .st{border-top:1px solid var(--line)}
+body:has(.hero) .cbar{border-color:var(--line);border-radius:12px 12px 0 0}
+body:has(.hero) .empty{border-radius:0 0 12px 12px}
+@media(max-width:700px){.hero{padding:85px 16px 42px}.hero .h1{font-size:clamp(29px,7.4vw,46px)}.hero .lede{margin-top:14px}.hero .acts{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){.hero::before{animation:none}}

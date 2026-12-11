@@ -19,7 +19,7 @@
 
 
 <link href="/assets/fonts.css" rel="stylesheet">
-<script src="/assets/blockart.js"></script>
+<script src="/assets/blockart.js"></script><script src="/assets/emblem.js"></script>
 <style>
 :root{
   --bg:#000;--fg:#fff;--mute:#8b8b90;--dim:#55555a;--line:rgba(255,255,255,.09);--card:#0c0c0d;--card2:#131315;
@@ -533,7 +533,7 @@ function viewHome(app){
   app.innerHTML = `
   <section class="hero" id="hero">
     <canvas id="field" aria-hidden="true"></canvas>
-    <div class="hero-wordmark" role="img" aria-label="SATGLYPH"><span>SATGLYPH</span><canvas aria-hidden="true"></canvas></div>
+    <div class="hero-emblem" role="img" aria-label="SatGlyph"><img src="/assets/logo.png?v=34661472" data-texture="/assets/card.png?v=34661472" alt=""></div>
     <h1 class="h1" data-r style="--d:200">${lines('Draw with transactions.|<span class="g">Verify every pixel.</span>', 300, 120)}</h1>
     <p class="lede" data-r style="--d:650">Turn artwork into a 21 × 21 transaction plan. Compile your glyph or play through the SatGlyph logo plan one pixel at a time.</p>
     <div class="acts" data-r style="--d:800"><a class="bt lg gd" data-go="/launch">Open studio</a><a class="bt lg ol" data-go="/" data-sec="coins">Explore projects</a></div>
@@ -619,58 +619,9 @@ function field(){
 }
 function hero(){
   field();
-  const holder=$('.hero-wordmark'), canvas=$('canvas',holder), ctx=canvas.getContext('2d');
-  setTimeout(()=>$$('#hero [data-r]').forEach(el=>el.classList.add('in')),30);
-  if(!ctx) return;
-  const controller=new AbortController();
-  let frame=0, visible=false, mesh, phase=0, previous=0;
-  const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  function draw(){
-    const w=canvas.width,h=canvas.height;
-    // Stay near the readable front view between short, smooth full turns.
-    const cycle=phase%12,turn=Math.min(1,Math.max(0,(cycle-7)/4));
-    const ax=0.12+0.13*Math.sin(phase*Math.PI/6);
-    const ay=0.22*Math.sin(phase*Math.PI/6)+2*Math.PI*turn*turn*(3-2*turn);
-    const sx=Math.sin(ax),cx=Math.cos(ax),sy=Math.sin(ay),cy=Math.cos(ay);
-    const points=mesh.vertices.map(([x,y,z])=>{
-      const xx=x*cy+z*sy, zz=z*cy-x*sy;
-      return [xx,y*cx-zz*sx,y*sx+zz*cx];
-    });
-    const projected=points.map(([x,y,z])=>[x/(1-z/330),-y/(1-z/330)]);
-    const scale=Math.min(w/(2.12*Math.max(...projected.map(p=>Math.abs(p[0])),mesh.radius*.85)),
-                         h/(2.12*Math.max(...projected.map(p=>Math.abs(p[1])),mesh.radius*.16)));
-    ctx.clearRect(0,0,w,h);
-    const faces=mesh.faces.map(f=>({f,depth:points[f[0]][2]+points[f[1]][2]+points[f[2]][2]})).sort((a,b)=>a.depth-b.depth);
-    for(const {f:[a,b,c,side]} of faces){
-      const A=points[a],B=points[b],C=points[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
-      const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,len=Math.hypot(nx,ny,nz);
-      if(!len || nx*(-A[0])+ny*(-A[1])+nz*(330-A[2])<=0) continue;
-      const rgb=[nx,ny,nz].map(n=>Math.round(127.5*(1+n/len)));
-      ctx.fillStyle=ctx.strokeStyle='rgb('+rgb.join(',')+')';
-      ctx.beginPath();
-      [a,b,c].forEach((idx,i)=>{const [x,y]=projected[idx];ctx[i?'lineTo':'moveTo'](w/2+x*scale,h/2+y*scale);});
-      ctx.closePath();if(!side)ctx.fill();ctx.lineWidth=side?1:0.55;ctx.stroke();
-    }
-    holder.classList.add('ready');
-  }
-  function tick(t){
-    if(previous && t-previous<33){frame=requestAnimationFrame(tick);return;}
-    if(previous) phase+=Math.min(t-previous,100)/1000;
-    previous=t;draw();frame=requestAnimationFrame(tick);
-  }
-  function refresh(){
-    cancelAnimationFrame(frame); previous=0;
-    if(!mesh || !visible)return;
-    canvas.width=Math.max(1,Math.round(holder.clientWidth));canvas.height=Math.max(1,Math.round(holder.clientHeight));
-    draw();if(!motion.matches)frame=requestAnimationFrame(tick);
-  }
-  const size=new ResizeObserver(refresh),view=new IntersectionObserver(([e])=>{visible=e.isIntersecting;refresh();});
-  size.observe(holder);view.observe(holder);motion.addEventListener('change',refresh);
-  fetch('/assets/satglyph-wordmark.json',{signal:controller.signal}).then(r=>{if(!r.ok) throw Error();return r.json();}).then(data=>{
-    if(controller.signal.aborted)return;
-    mesh=data;mesh.radius=Math.max(...mesh.vertices.map(v=>Math.abs(v[0])));refresh();
-  }).catch(()=>{});
-  onStop(()=>{controller.abort();cancelAnimationFrame(frame);size.disconnect();view.disconnect();motion.removeEventListener('change',refresh);});
+  const region=$('#hero');
+  setTimeout(()=>$$('[data-r]',region).forEach(el=>el.classList.add('in')),30);
+  onStop(window.mountSatGlyphEmblem($('.hero-emblem',region),region));
 }
 /* the four little blocks next to the steps */
 function stepArt(){
