@@ -90,15 +90,23 @@ async function issueRecord(sig){
  const ix=tx.transaction.message.instructions.find(i=>i.programId.equals(PUMP_PROGRAM_ID) && i.accounts?.[0]?.equals(mint));
  const expected=await creation(d,ref);
  requireValue(ix && ix.data===bs58.encode(expected.data) && ix.accounts.length===expected.keys.length && expected.keys.every((k,i)=>ix.accounts[i].equals(k.pubkey)) && signed(tx,mint) && tx.transaction.message.accountKeys[0].pubkey.toBase58()===d.owner,'Invalid pump.fun issuance.');
- return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:base+'?op=image&record='+ref,launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:false};
+ return {origin:'SatGlyph',name:d.name,symbol:d.symbol,mint:mint.toBase58(),description:d.description,image:imageUrl(ref),launchTx:sig,record:ref,createdAt:tx.blockTime,network:'mainnet',pixels:d.pixels,creator:d.owner,slot:tx.slot,artSlot:art.slot,artAt:art.blockTime,fee:tx.meta.fee,artFee:art.meta.fee,holderReward:false};
+}
+function imageUrl(record){
+ return base+'?op=image&record='+record+'&v=2';
 }
 function png(pixels){
- const size=525,im=new PNG({width:size,height:size});
+ const cell=25, size=21*cell, image=new PNG({width:size,height:size});
+ const colors=Array.from(pixels,level=>parseInt(palette[parseInt(level,36)],16));
+ // Five source pixels preserve an interior separator when the market downsizes to 80px.
+ const seam=pos=>pos>=cell-2 && pos<size-cell+3 && ((pos+2)%cell)<5;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const n=parseInt(palette[parseInt(pixels[Math.floor(y/25)*21+Math.floor(x/25)],36)],16),i=(y*size+x)*4;
-   im.data[i]=n>>16;im.data[i+1]=(n>>8)&255;im.data[i+2]=n&255;im.data[i+3]=255;
+   const color=seam(x)||seam(y)?0x101211:colors[Math.floor(y/cell)*21+Math.floor(x/cell)];
+   const offset=(y*size+x)*4;
+   image.data[offset]=color>>16;image.data[offset+1]=(color>>8)&255;
+   image.data[offset+2]=color&255;image.data[offset+3]=255;
  }
- return PNG.sync.write(im);
+ return PNG.sync.write(image);
 }
 module.exports=async(req,res)=>{
  res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Cache-Control','no-store');
@@ -132,9 +140,11 @@ module.exports=async(req,res)=>{
      return res.json({draft,mint:mint.toBase58(),record,receipt});
    }
    if(op==='meta' || op==='image'){
-     const d=await readDraft(record);res.setHeader('Cache-Control','public, max-age=31536000, immutable');
+     const d=await readDraft(record);
+     const versioned=op==='image' && req.query.v==='2';
+     res.setHeader('Cache-Control',versioned?'public, max-age=31536000, immutable':'public, max-age=0, must-revalidate');
      if(op==='image'){res.setHeader('Content-Type','image/png');return res.send(png(d.pixels));}
-     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:base+'?op=image&record='+record,showName:true,...(d.x?{twitter:d.x}:{}),properties:{satglyph:{version:1,pixels:d.pixels,record}}});
+     return res.json({name:d.name,symbol:d.symbol,description:d.description,image:imageUrl(record),showName:true,...(d.x?{twitter:d.x}:{}),properties:{satglyph:{version:1,pixels:d.pixels,record}}});
    }
    if(op==='coin'){const coin=await issueRecord(tx);res.setHeader('Cache-Control','public, s-maxage=3600');return res.json(coin);}
    if(op==='launches'){

@@ -50,5 +50,14 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
   assert.equal(coin.data.mint,art.data.mint);assert.deepEqual((await request('launches')).data.coins,[coin.data]);
   const meta=(await request('meta',{record})).data;assert.equal(meta.properties.satglyph.pixels,draft.pixels);assert.equal(meta.twitter,undefined);assert.equal(meta.website,undefined);
   const image=PNG.sync.read((await request('image',{record})).data);assert.equal(image.width,525);assert.equal(image.height,525);
+  assert.equal(new URL(meta.image).searchParams.get('v'),'2');
+  const rgb=(x,y)=>Array.from(image.data.subarray((y*image.width+x)*4,(y*image.width+x)*4+3));
+  for(let i=1;i<21;i++){
+    assert.deepEqual(rgb(i*25,12),[16,18,17]);
+    assert.deepEqual(rgb(12,i*25),[16,18,17]);
+  }
+  assert.deepEqual(rgb(12,12),[0,125,61]);
+  assert.deepEqual(rgb(37,12),[85,125,0]);
+
   assert.equal((await request('coin',{tx:record})).code,400);
 });
