@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "docs"
-BASE = "/SHRINCS"
 DATA = ROOT / "data"
 OUT.mkdir(exist_ok=True)
 shutil.copytree(ROOT / "site/assets", OUT / "assets", dirs_exist_ok=True)
@@ -19,9 +18,7 @@ if (DATA / 'proofs').exists():
 for name in ('config.json', 'launches.json'):
     shutil.copyfile(DATA / name, OUT / 'data' / name)
 
-html = (ROOT / "site/index.html").read_text("utf8").replace("/assets/", BASE + "/assets/")
-html = html.replace("location.pathname.replace", f"location.pathname.slice({len(BASE)}).replace")
-html = html.replace("history.pushState({}, '', p)", f"history.pushState({{}}, '', '{BASE}' + p)")
+html = (ROOT / "site/index.html").read_text("utf8")
 launch_version = hashlib.sha256((DATA / "launches.json").read_bytes()).hexdigest()[:12]
 start = html.index("const J = async")
 end = html.index("\n", start)
@@ -33,7 +30,7 @@ html = html[:start] + """const J = async (u, o) => {
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
     const version = file === 'launches' ? '?v=__LAUNCH_VERSION__' : '';
-    const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
+    const response = await fetch('/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};
   } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
