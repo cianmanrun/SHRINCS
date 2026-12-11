@@ -80,7 +80,7 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
 .cbar{margin-bottom:14px}
 .stack{gap:clamp(14px,1.5vw,22px)}
 #numbers{padding-bottom:clamp(24px,2.25vw,32px)}
-#numbers .h2 .ln{display:block;margin-left:0}
+#numbers .h2{font-size:clamp(16px,5.3vw,30px)}
 .live{margin-top:clamp(24px,2.5vw,36px);padding-top:clamp(16px,1.5vw,22px)}
 .cta{padding:clamp(32px,3.4vw,48px) 20px clamp(40px,4.4vw,64px)}
 .cta .acts{margin-top:20px}
