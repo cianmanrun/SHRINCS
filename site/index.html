@@ -352,7 +352,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 }
 [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="/assets/desk.css">
-<link rel="stylesheet" href="/assets/coin-view.css?v=pixel-grid-2">
+<link rel="stylesheet" href="/assets/coin-view.css?v=board-scroll-1">
 <script src="/assets/signet-proof.js?v=1"></script>
 <script src="/assets/coin-view.js?v=mainnet-1"></script>
 </head>
@@ -531,7 +531,7 @@ function render(){
 
 /* ---------------- data ---------------- */
 async function loadCfg(){ state.cfg = await J('/api/config'); }
-async function loadCoins(more=false){
+async function loadCoins(more=false,fillBoard=false){
   if(state.loading || (more && !state.next)) return;
   state.loading=true;
   try{
@@ -540,7 +540,7 @@ async function loadCoins(more=false){
     const rows=more?[...(state.coins||[]),...mainnet]:mainnet;
     state.coins=Array.from(new Map(rows.map(c=>[c.launchTx,c])).values());
     state.next=page.next;state.listError='';
-    if(more)state.paginated=true;
+    if(more && !fillBoard)state.paginated=true;
   }catch(e){state.listError='Launch records could not be loaded.';}
   finally{state.loading=false;paintCoins();paintLive();}
 }
@@ -562,7 +562,7 @@ function viewHome(app){
       <span>SatGlyph launches</span>
       <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ticker or mint" value="${esc(state.q)}" aria-label="Search coins" spellcheck="false"></label>
     </div>
-    <div id="clist"></div><button type="button" class="bt sm ol" id="board-more" hidden>Load more</button>
+    <div id="clist" role="region" aria-label="SatGlyph launches"></div><button type="button" class="bt sm ol" id="board-more" hidden>Load more</button>
   </div></section>
 
   <section class="sec" id="how"><div class="wrap">
@@ -603,12 +603,46 @@ function viewHome(app){
 
   <section class="cta"><h2 class="h2" data-r>${lines('Your logo.|<span style="color:var(--btc)">On chain.</span>')}</h2><p class="sub" data-r style="--d:150">Preview your picture, launch your token and follow the painting from your project page.</p>
     <div class="acts" data-r style="--d:250"><a class="bt lg gd" data-go="/launch">Launch a token</a><a class="bt lg ol" data-go="/docs">Read the docs</a></div></section>`;
-  let qt = 0; $('#q').addEventListener('input', e => { state.q = e.target.value; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
+  mountBoardScroll($('#clist'));
+  let qt = 0; onStop(()=>clearTimeout(qt)); $('#q').addEventListener('input', e => { state.q = e.target.value; $('#clist').scrollTop=0; clearTimeout(qt); qt = setTimeout(paintCoins, 120); });
   $('#board-more').onclick=()=>loadCoins(!state.listError && !!state.next);
   if(!state.coins)loadCoins();
   paintCoins(); paintLive(); hero(); stepArt(); blockFilm(); counters();
 }
 
+function mountBoardScroll(board){
+  const resize=new ResizeObserver(measure);
+  function measure(){
+    const grid=board.querySelector('.grid');
+    const layout=grid && getComputedStyle(grid);
+    const columns=layout ? layout.gridTemplateColumns.split(' ').length : 0;
+    const overflow=!!grid && grid.childElementCount>columns*3;
+    board.toggleAttribute('data-scrollable',overflow);
+    if(overflow){
+      const heights=layout.gridTemplateRows.split(' ',3).map(parseFloat);
+      const limit=heights.reduce((sum,h)=>sum+h,0)+2*parseFloat(layout.rowGap);
+      board.style.setProperty('--three-rows',limit+'px');
+      board.tabIndex=0;
+    }else{
+      board.style.removeProperty('--three-rows');
+      board.removeAttribute('tabindex');
+      if(state.next && !state.q.trim() && !state.listError) loadCoins(true,true);
+    }
+  }
+  function rendered(){
+    resize.disconnect();
+    const grid=board.querySelector('.grid');
+    if(grid)resize.observe(grid);
+    measure();
+  }
+  function scroll(){
+    if(board.scrollTop>0 && board.scrollHeight-board.clientHeight-board.scrollTop<80 && !state.listError)loadCoins(true);
+  }
+  const changes=new MutationObserver(rendered);
+  changes.observe(board,{childList:true});
+  board.addEventListener('scroll',scroll,{passive:true});
+  onStop(()=>{changes.disconnect();resize.disconnect();board.removeEventListener('scroll',scroll);});
+}
 function paintCoins(){
   const el=$('#clist'); if(!el) return;
   const more=$('#board-more');more.hidden=!state.next && !state.listError;more.textContent=state.listError?'Retry loading projects':'Load more';
