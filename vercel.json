@@ -14,5 +14,6 @@
       "source": "/coin/:mint",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "trailingSlash": false
 }
