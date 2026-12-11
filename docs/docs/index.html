@@ -386,7 +386,8 @@ const J = async (u, o) => {
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
-    const response = await fetch('/SHRINCS/data/' + file + '.json');
+    const version = file === 'launches' ? '?v=53716cf0b098' : '';
+    const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};
   } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
@@ -603,10 +604,13 @@ function paintCoins(){
   const query=state.q.trim().toLowerCase();
   const rows=state.coins.filter(c=>[c.name,c.symbol,c.mint].join(' ').toLowerCase().includes(query));
   if(!rows.length){el.innerHTML=state.coins.length ? '<div class="empty"><h3>No matching project.</h3></div>' : '<div class="empty"><h3>First SatGlyph launch pending.</h3><p>Confirmed projects appear here after issuance.</p><a class="bt gd" data-go="/launch">Launch a token</a></div>';return;}
-  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}</div></a>`).join('')+'</div>';
+  el.innerHTML='<div class="grid">'+rows.map(c=>`<a class="cc" data-go="/coin/${esc(c.mint)}"><div class="cc-img"><img src="${esc(c.image)}" alt=""></div><div class="cc-n">${esc(c.name)}</div><div class="cc-s">$${esc(c.symbol)}${c.network==='devnet' ? ' · Devnet' : ''}</div></a>`).join('')+'</div>';
 }
 function paintLive(){
-  const el=$('#live'); if(el) el.innerHTML='<div><b>'+(state.coins?.length ?? '…')+'</b><span>Confirmed SatGlyph launches</span></div>';
+  const el=$('#live'); if(!el)return;
+  const testCount=state.coins?.filter(c=>c.network==='devnet').length || 0;
+  const liveCount=state.coins ? state.coins.length-testCount : '…';
+  el.innerHTML='<div><b>'+liveCount+'</b><span>Confirmed SatGlyph launches</span></div>'+(testCount ? '<div><b>'+testCount+'</b><span>Devnet launches</span></div>' : '');
 }
 /* ---------------- hero ---------------- */
 /* the interference field: a lattice of tiles lit by two coherent sources, the fringes drift slowly */
@@ -763,7 +767,7 @@ async function viewCoin(app,mint){
   const c=await J('/api/coin?mint='+encodeURIComponent(mint));
   if(path()!=='/coin/'+mint) return;
   if(c.origin!=='SatGlyph' || !c.launchTx){app.innerHTML='<section class="pg"><div class="ph"><h1 class="h2">Project unavailable.</h1><a class="bt" data-go="/">Back to projects</a></div></section>';return;}
-  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance</h3><p>${esc(c.description)}</p><a class="bt" href="https://solscan.io/tx/${encodeURIComponent(c.launchTx)}">View confirmation</a></div></div></section>`;
+  app.innerHTML=`<section class="pg"><div class="wrap"><div class="ch"><img src="${esc(c.image)}" alt=""><div><h1>${esc(c.name)}</h1><p>$${esc(c.symbol)}</p><div class="ca">${esc(c.mint)}</div></div></div><div class="box"><h3>SatGlyph issuance${c.network==='devnet' ? ' · Solana Devnet' : ''}</h3><p>${esc(c.description)}</p><a class="bt" href="https://solscan.io/tx/${encodeURIComponent(c.launchTx)}${c.network==='devnet' ? '?cluster=devnet' : ''}">View confirmation</a></div></div></section>`;
 }
 /* ---------------- docs ---------------- */
 function viewDocs(app){
@@ -813,6 +817,7 @@ function setCa(ca){
   await loadDemo();
   if (needsCfg) await cfg;
   render(); document.body.classList.add('booted'); loadCoins();
+  if(location.hash==='#coins')requestAnimationFrame(()=>document.getElementById('coins')?.scrollIntoView());
   await cfg;
   const b = (state.cfg || {}).brand || {};
   setCa(b.ca); if(b.x){ const x=$('#hx'); x.href=b.x; x.removeAttribute('aria-disabled'); x.title='SatGlyph on X'; x.setAttribute('aria-label',x.title); }

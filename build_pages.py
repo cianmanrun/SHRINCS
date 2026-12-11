@@ -1,4 +1,5 @@
 """Build the archived frontend for the SHRINCS GitHub Pages project site."""
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -19,6 +20,7 @@ for name in ('config.json', 'launches.json'):
 html = (ROOT / "site/index.html").read_text("utf8").replace("/assets/", BASE + "/assets/")
 html = html.replace("location.pathname.replace", f"location.pathname.slice({len(BASE)}).replace")
 html = html.replace("history.pushState({}, '', p)", f"history.pushState({{}}, '', '{BASE}' + p)")
+launch_version = hashlib.sha256((DATA / "launches.json").read_bytes()).hexdigest()[:12]
 start = html.index("const J = async")
 end = html.index("\n", start)
 html = html[:start] + """const J = async (u, o) => {
@@ -28,11 +30,12 @@ html = html[:start] + """const J = async (u, o) => {
   if (api.pathname === '/api/coin') file = 'details/' + encodeURIComponent(api.searchParams.get('mint') || '');
   if (!file || o?.method === 'POST') return {status:503, error:'Unsupported operation.'};
   try {
-    const response = await fetch('/SHRINCS/data/' + file + '.json');
+    const version = file === 'launches' ? '?v=__LAUNCH_VERSION__' : '';
+    const response = await fetch('/SHRINCS/data/' + file + '.json' + version);
     if (!response.ok) return {status:response.status};
     return {...await response.json(), status:response.status};
   } catch { return {status:0, error:'Snapshot could not be loaded.'}; }
-};""" + html[end:]
+};""".replace("__LAUNCH_VERSION__", launch_version) + html[end:]
 routes = ['/', '/docs', '/launch']
 for record in json.loads((DATA / 'launches.json').read_text('utf8'))['coins']:
     detail = DATA / 'details' / (record['mint'] + '.json')
