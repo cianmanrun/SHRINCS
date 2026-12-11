@@ -364,7 +364,7 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
 <header class="hd" id="hd"><div class="wrap hd-in">
   <a class="brand" data-go="/" aria-label="SatGlyph home"><img src="/assets/logo.png?v=ddb84e9a" alt="" width="30" height="30">SatGlyph</a>
   <nav class="nav" id="nav"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/explorer">Explorer</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></nav>
-  <div class="hd-r"><button class="hca" id="hca" type="button" data-ca="" title="Copy contract address"><b>CA</b><span class="c-f" id="hca-f">TBA</span><span class="c-s" id="hca-s">TBA</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.6"/><path d="M3 10.5V3.6C3 3.2 3.2 3 3.6 3h6.9"/></svg></button><a class="hx" id="hx" href="https://x.com/satglyphfun" title="SatGlyph on X" target="_blank" rel="noopener" aria-label="SatGlyph on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" aria-controls="drawer" aria-expanded="false" type="button"><i></i></button></div>
+  <div class="hd-r"><a class="hx" id="hx" href="https://x.com/satglyphfun" title="SatGlyph on X" target="_blank" rel="noopener" aria-label="SatGlyph on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><button class="bt sm" id="connect" type="button" aria-haspopup="dialog">Connect wallet</button><button class="menu" id="menu" aria-label="Menu" aria-controls="drawer" aria-expanded="false" type="button"><i></i></button></div>
 </div></header>
 <div class="drawer" id="drawer"><a data-go="/" data-sec="coins">Projects</a><a data-go="/launch">Create</a><a data-go="/explorer">Explorer</a><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs">Docs</a></div>
 <main id="app"></main>
@@ -375,10 +375,9 @@ textarea.fi{height:auto;min-height:104px;padding:14px 16px;resize:vertical;line-
     <div><h5>Protocol</h5><a data-go="/" data-sec="how">How it works</a><a data-go="/" data-sec="block">Inside a block</a><a data-go="/docs" data-sec="paint">How a block is painted</a></div>
     <div><h5>Elsewhere</h5><a href="https://pump.fun" target="_blank" rel="noopener">pump.fun</a><a data-go="/docs">Protocol docs</a><a href="https://solscan.io" target="_blank" rel="noopener">Solscan</a></div>
   </div>
-  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span><span id="ft-ca"><span id="ft-ca-empty">CA · TBA</span><button id="ftca" type="button" class="mono" title="Copy official contract address" style="color:inherit;background:none;border:0;padding:0;cursor:copy;overflow-wrap:anywhere" hidden></button></span></div>
+  <div class="ft-b"><span>© 2026 SatGlyph. Pixel artwork and transaction plans.</span></div>
 </div></footer>
 <dialog id="wallet-dialog" aria-labelledby="wallet-title"><h2 id="wallet-title">Connect wallet</h2><p role="status"></p><div class="wallet-options"></div><button type="button" class="bt ol wallet-close">Close</button></dialog>
-<script src="/assets/live-ca.js"></script>
 <script src="/assets/wallet.js?v=mainnet-1"></script>
 <script src="/assets/issuance.js?v=queue-4"></script>
 
@@ -936,7 +935,7 @@ function viewDocs(app){
 <details><summary>Can I bring an existing mint?</summary><div><p>Include a Solana mint as artwork metadata when exporting. This reference alone establishes neither control of a token nor a launch through SatGlyph.</p></div></details>
 <details><summary>What appears on the launch board?</summary><div><p>The board reads finalized Solana transactions and checks the SatGlyph issuance marker, artwork record and pump.fun creation instruction before listing a token.</p></div></details>
 <details><summary>How can a community use a plan?</summary><div><p>Share the plan and fingerprint before a vote. Members can compare the selected artwork with the exported pixels. Community voting takes place outside SatGlyph.</p></div></details>
-<details><summary>What can I do today?</summary><div><p>Use Create to review the artwork, optional first buy and issuance. Confirmed transaction fees are paid at each step. Your browser saves each signed step so you can resume with the same wallet. Follow the SHRINCSnet painting status on the token page. You can also export a local plan. The header links to the official X account. The CA will appear there when published.</p></div></details>
+<details><summary>What can I do today?</summary><div><p>Use Create to review the artwork, optional first buy and issuance. Confirmed transaction fees are paid at each step. Your browser saves each signed step so you can resume with the same wallet. Follow the SHRINCSnet painting status on the token page. You can also export a local plan. The header links to the official X account.</p></div></details>
     </div></div></section>`;
   if(location.hash==='#public-records'){const apiDoc=document.getElementById('public-records');apiDoc.open=true;requestAnimationFrame(()=>apiDoc.scrollIntoView());}
 }
@@ -956,7 +955,6 @@ if (fine) document.addEventListener('pointermove', e => { const c = e.target.clo
 /* ---------------- boot ---------------- */
 (async () => {
   if (!calm()) document.documentElement.classList.add('motion');
-  const hca = $('#hca'); hca.addEventListener('click', () => { if (!hca.dataset.ca) return toast('The CA is posted here at launch'); copy(hca.dataset.ca, 'Contract address copied'); hca.classList.add('ok'); setTimeout(() => hca.classList.remove('ok'), 1400); });
   const cfg = loadCfg();
   if(path()==='/')await loadDemo();else loadDemo();
   render(); document.body.classList.add('booted');
