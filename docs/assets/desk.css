@@ -67,6 +67,7 @@ body,.hero,.sec,.pg,.cta,.ft{background-color:var(--bg)}
 .hero .h1,.hero .lede,.hero .acts{align-self:center}
 .hero .h1{max-width:100%;font-size:clamp(26px,3.3vw,48px);line-height:1.05;text-wrap:balance}
 .hero .acts{justify-content:center}
+@media(max-width:440px){.hero .h1{font-size:clamp(17px,5.85vw,26px)}}
 @media(max-width:700px){
   .hero{padding:65px 12px 28px}
   .hero .lede,.hero .acts{margin-top:12px}
