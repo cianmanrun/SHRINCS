@@ -3,6 +3,10 @@
   "buildCommand": "node build-site.cjs",
   "rewrites": [
     {
+      "source": "/m/:loc",
+      "destination": "/api/mainnet?op=meta&loc=:loc"
+    },
+    {
       "source": "/launch",
       "destination": "/index.html"
     },

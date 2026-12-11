@@ -26,7 +26,22 @@ def commit(message):
     subprocess.run(['git','add','--','data','docs'],check=True)
     if subprocess.run(['git','diff','--cached','--quiet']).returncode:
         subprocess.run(['git','commit','-m',message],check=True)
-        subprocess.run(['git','push','origin','HEAD:main'],check=True)
+        for attempt in range(3):
+            if subprocess.run(['git','push','origin','HEAD:main']).returncode==0:
+                break
+            if attempt==2:
+                raise RuntimeError('Could not publish the verified painting record')
+            subprocess.run(['git','fetch','origin','main'],check=True)
+            # Frontend releases can advance main while signatures are being checked.
+            # Resolve generated pages by rebuilding from the merged source and data.
+            merge=subprocess.run(['git','merge','--no-commit','--no-ff','FETCH_HEAD'])
+            conflicts=subprocess.check_output(['git','diff','--name-only','--diff-filter=U'],text=True).splitlines()
+            if merge.returncode and (not conflicts or any(not path.startswith('docs/') for path in conflicts)):
+                raise RuntimeError('Concurrent source or receipt edits require a fresh checkout')
+            if subprocess.run(['git','rev-parse','-q','--verify','MERGE_HEAD'],stdout=subprocess.DEVNULL).returncode==0:
+                subprocess.run([sys.executable,'build_pages.py'],check=True)
+                subprocess.run(['git','add','--','docs'],check=True)
+                subprocess.run(['git','commit','--no-edit'],check=True)
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
                 print('updated=true',file=out)

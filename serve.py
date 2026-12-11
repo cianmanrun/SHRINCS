@@ -1,4 +1,4 @@
-"""Serve the archived SHRINCS frontend and public API responses on loopback only."""
+"""Serve the SatGlyph frontend and public API responses on loopback only."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
@@ -35,6 +35,10 @@ class LocalSite(BaseHTTPRequestHandler):
             mint=parse_qs(u.query).get('mint',[''])[0]
             if mint in confirmed():return self.file(DATA/'details'/(mint+'.json'))
             return self.error_json(404,'Unknown mint.')
+        if path.startswith('/data/') and path.endswith('.json'):
+            f=(DATA/path.removeprefix('/data/')).resolve()
+            if DATA not in f.parents:return self.error_json(404,'Unknown record.')
+            return self.file(f,'application/json; charset=utf-8')
         if path.startswith('/assets/'):
             f=(SITE/path.lstrip('/')).resolve()
             if (SITE/'assets') not in f.parents:return self.error_json(404,'Unknown asset.')

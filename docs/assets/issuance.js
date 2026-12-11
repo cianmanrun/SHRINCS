@@ -4,7 +4,7 @@ window.SatGlyph = (() => {
   async function api(op, params = {}, body) {
     const url = new URL(endpoint);
     url.search = new URLSearchParams({op, ...params});
-    const response = await fetch(url, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
+    const response = await fetch(url,{signal:AbortSignal.timeout(body?35000:15000),...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw Error(result.error || 'The issuance service is unavailable. Please retry.');
     return result;
@@ -25,6 +25,9 @@ window.SatGlyph = (() => {
   const read = owner => JSON.parse(localStorage.getItem(mainKey(owner)) || 'null');
   const save = (owner,state) => localStorage.setItem(mainKey(owner), JSON.stringify(state));
   const sol = lamports => (lamports/1e9).toLocaleString('en-US',{maximumFractionDigits:9});
+  const wbtc = units => (Number(units)/1e8).toLocaleString('en-US',{maximumFractionDigits:8});
+  const nextStage = s => !s?.record ? 'art' : s.draft.firstBuyLamports && !s.swap ? 'swap' : 'issue';
+  const labels={art:'artwork record',swap:'SOL to WBTC conversion',issue:'token launch'};
   function mount(panel, getDraft, restore) {
     const action=panel.querySelector('[data-action]'), details=panel.querySelector('[data-details]'), reset=panel.querySelector('[data-reset]');
     let preview=null,busy=false,lastOwner;
@@ -39,18 +42,22 @@ window.SatGlyph = (() => {
       if(s)lines.push(s.draft.name+' ($'+s.draft.symbol+')','Wallet '+owner);
       if(s?.mint)lines.push('Mint '+s.mint);
       if(s?.record)lines.push('Artwork finalized on Solana.');
+      if(s?.swap)lines.push('WBTC conversion finalized.');
+      if(preview?.minimumWBTC)lines.push('Convert '+sol(s.draft.firstBuyLamports)+' SOL · minimum '+wbtc(preview.minimumWBTC)+' WBTC (0.5% slippage).','Includes '+sol(preview.conversionRent)+' SOL rent for the duplicate-conversion guard.');
+      if(preview?.maxWBTC)lines.push('First buy · spend at most '+wbtc(preview.maxWBTC)+' WBTC for '+(Number(preview.tokenUnits)/1e6).toLocaleString('en-US',{maximumFractionDigits:6})+' '+s.draft.symbol+'.');
       if(preview)lines.push('Network fee '+sol(preview.fee)+' SOL','Estimated total wallet debit '+sol(preview.estimatedDebit)+' SOL (including fee).');
       if(note)lines.push(note);
       details.replaceChildren();
       for(const line of lines){const p=document.createElement('div');p.textContent=line;details.append(p);}
       const link=(label,url)=>{const a=document.createElement('a');a.href=url;a.textContent=label;a.className='bt sm ol';details.append(a);};
       if(s?.record) link('Artwork transaction','https://explorer.solana.com/tx/'+s.record);
+      if(s?.swap) link('Conversion transaction','https://explorer.solana.com/tx/'+s.swap);
       if(s?.pending) link('Pending transaction','https://explorer.solana.com/tx/'+s.pending.id);
       if(s?.receipt){link('Trade on pump.fun','https://pump.fun/coin/'+s.mint);link('View mint','https://explorer.solana.com/address/'+s.mint);link('Issuance transaction','https://explorer.solana.com/tx/'+s.receipt);}
       action.hidden=!!s?.receipt;
-      action.textContent=!owner?'Connect wallet':s?.pending?'Check transaction':preview?(s.record?'Sign token launch':'Sign artwork record'):(s?.record?'Review token launch':'Review token launch');
+      action.textContent=!owner?'Connect wallet':s?.pending?'Check transaction':(preview?'Sign ':'Review ')+(nextStage(s)==='issue' && s?.draft.firstBuyLamports?'creation and first buy':labels[nextStage(s)]);
     }
-    function assertOwner(owner){if(wallet.address!==owner || !panel.isConnected)throw Error('Reopen the studio with the original wallet.');}
+    function assertOwner(owner){if(wallet.address!==owner || !panel.isConnected)throw Error('Return to Create with the original wallet.');}
     async function settle(owner,s,send) {
       const p=s.pending;
       let sent=false, submitError='';
@@ -61,8 +68,8 @@ window.SatGlyph = (() => {
           throw Error(result.err?'Transaction failed on chain. Review the step again.':'The transaction expired before confirmation. Review the step again.');
         }
         if(result.status==='finalized'){
-          if(p.stage==='art')s.record=p.id;else s.receipt=p.id;
-          delete s.pending;save(owner,s);display(s.receipt?'Token launch finalized.':'Review the token launch when ready.');return;
+          if(p.stage==='art')s.record=p.id;else if(p.stage==='swap')s.swap=p.id;else s.receipt=p.id;
+          delete s.pending;save(owner,s);display(s.receipt?'Token launch finalized.':'Review the next step when ready.');return;
         }
         if(send && !sent && result.status==='pending'){
           sent=true;
@@ -81,24 +88,27 @@ window.SatGlyph = (() => {
       if(s?.pending){await settle(owner,s,true);return;}
       const fields=getDraft();
       if(!fields.name || !fields.symbol || !fields.pixels)throw Error('Add a logo, name and ticker first.');
-      const matches=s && Object.keys(fields).every(k=>fields[k]===s.draft[k]);
+      const matches=s && (fields.firstBuyLamports||0)===(s.draft.firstBuyLamports||0) && Object.keys(fields).every(k=>fields[k]===s.draft[k]);
       if(!matches){
         if(s?.record){preview=null;restore(s.draft);throw Error('Restored the artwork used in the finalized record. Review again.');}
         preview=null;
         s={draft:{...fields,owner,nonce:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}};
         save(owner,s);
       }
-      const stage=s.record?'issue':'art';
+      const stage=nextStage(s);
       if(!preview || preview.nonce!==s.draft.nonce || preview.stage!==stage){
         preview=null;display('Simulating the transaction on Solana mainnet…');
         const quote=await api('prepare',{}, {stage,owner,draft:s.draft,record:s.record});
         assertOwner(owner);
         if(quote.network!=='mainnet')throw Error('Could not verify the Solana mainnet quote.');
+        if(quote.settledSwap){s.swap=quote.settledSwap;save(owner,s);display('Conversion recovered. Review the token launch.');return;}
         preview={...quote,nonce:s.draft.nonce,stage};s.mint=quote.mint;save(owner,s);display();return;
       }
       const quote=preview;preview=null;
       assertOwner(owner);
       display('Waiting for wallet signature…');
+      if((await api('statusHeight')).height>quote.lastValidBlockHeight){display('This quote expired. Review again for the current price and fees.');return;}
+      assertOwner(owner);
       const signed=await wallet.sign(decoded(quote.wire),owner);
       assertOwner(owner);
       if(signed.length!==decoded(quote.wire).length)throw Error('The wallet returned a different transaction format. Review again.');
@@ -136,10 +146,12 @@ window.SatGlyph = (() => {
       if(!confirm('Clear the saved launch from this browser? Any confirmed transactions remain public.'))return;
       localStorage.removeItem(mainKey(owner));preview=null;display();
     });
+    function edit(){if(!busy && preview){preview=null;display();}}
+    const form=panel.closest('.lay');form?.addEventListener('input',edit);
     function sync(){if(!busy){preview=null;lastOwner=undefined;display();}}
     window.addEventListener('satglyph-account',sync);
     window.addEventListener('storage',sync);display();
-    return ()=>{window.removeEventListener('satglyph-account',sync);window.removeEventListener('storage',sync);};
+    return ()=>{form?.removeEventListener('input',edit);window.removeEventListener('satglyph-account',sync);window.removeEventListener('storage',sync);};
   }
   return {api,mount};
 })();

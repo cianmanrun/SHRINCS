@@ -45,6 +45,7 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
     const result=await request('send',{}, {wire,permit:prepared.permit});assert.equal(result.code,200);return result.data.signature;
   }
   const draft={owner,name:'QA glyph',symbol:'QA',description:'Test artwork',pixels:'01'.repeat(220)+'i',nonce:'1'.repeat(32),x:''};
+  for(const firstBuyLamports of [-1,1.25,'1000000',100e9+1])assert.equal((await request('prepare',{}, {stage:'art',owner,draft:{...draft,firstBuyLamports}})).code,400);
   const invalid=await request('prepare',{}, {stage:'art',owner,draft:{...draft,symbol:null}});assert.equal(invalid.code,400);
   const art=await request('prepare',{}, {stage:'art',owner,draft});
   assert.equal(art.code,200);const record=await send(art.data);
@@ -69,4 +70,30 @@ test('two wallet signatures, token receipt, metadata, image and finalized board'
   assert.deepEqual(rgb(37,12),[85,125,0]);
 
   assert.equal((await request('coin',{tx:record})).code,400);
+  const zero=await request('prepare',{}, {stage:'art',owner,draft:{...draft,firstBuyLamports:0}});assert.equal(zero.data.mint,art.data.mint);
+  const positive=await request('prepare',{}, {stage:'art',owner,draft:{...draft,firstBuyLamports:10000000}});
+  assert.notEqual(positive.data.mint,art.data.mint);
+  const secondRecord=await send(positive.data);
+  const fb=require('../lib/first-buy'),userQuote='1250',swapSig=bs58.encode(crypto.randomBytes(64));
+  let settled=null;
+  t.mock.method(fb,'receipt',async()=>settled);
+  assert.equal((await request('prepare',{}, {stage:'issue',owner,record:secondRecord})).code,400);
+  settled={signature:swapSig,credit:userQuote,fee:5000};
+  const resume=await request('prepare',{}, {stage:'swap',owner,record:secondRecord});
+  assert.equal(resume.data.settledSwap,swapSig);assert.equal(resume.data.wire,undefined);
+  ledger.get(secondRecord).slot=1200;
+  mock('getBlockSignatures',async slot=>{assert.equal(slot,1200);return {signatures:[secondRecord]};});
+  t.mock.method(fb,'buy',async(rpc,args,credit)=>{
+    assert.equal(credit,userQuote);assert.equal(args.holderReward,true);
+    assert.equal(args.uri,'https://satglyph-launch.vercel.app/m/xc.0');
+    return {instructions:[await PUMP_SDK.createV2Instruction(args)],info:{maxWBTC:credit}};
+  });
+  const atomic=await request('prepare',{}, {stage:'issue',owner,record:secondRecord});
+  assert.equal(atomic.code,200);assert.equal(atomic.data.maxWBTC,userQuote);
+  issuedMint=new PublicKey(atomic.data.mint);
+  const buySig=await send(atomic.data);
+  ledger.get(buySig).meta.postTokenBalances=[{owner,mint:atomic.data.mint,uiTokenAmount:{amount:'1234567',uiAmountString:'1.234567'}}];
+  const result=await request('coin',{tx:buySig});
+  assert.equal(result.code,200);assert.equal(result.data.firstBuyLamports,10000000);assert.equal(result.data.swapTx,swapSig);assert.equal(result.data.firstBuyTokens,'1.234567');
+  assert.equal((await request('meta',{loc:'xc.0'})).data.properties.satglyph.record,secondRecord);
 });

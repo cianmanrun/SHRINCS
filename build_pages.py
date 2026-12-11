@@ -1,4 +1,4 @@
-"""Build the archived frontend for the SHRINCS GitHub Pages project site."""
+"""Build the SatGlyph frontend for the GitHub Pages project site."""
 import hashlib
 import json
 import shutil
@@ -50,5 +50,6 @@ for route in routes:
     page = OUT / route.strip("/") / "index.html"
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(html, "utf8")
+(OUT / "404.html").write_text(html, "utf8")
 (OUT / ".nojekyll").touch()
 print(f"Built {len(routes)} SatGlyph pages")
