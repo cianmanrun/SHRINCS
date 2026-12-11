@@ -10,23 +10,22 @@
     return n < 1440 ? Math.floor(n/60) + 'h ago' : Math.floor(n/1440) + 'd ago';
   }
   function artwork(coin) {
-    if (!/^[0-9a-i]{441}$/.test(coin.pixels)) return coin.image;
-    const canvas = document.createElement('canvas');
-    const tile = 25;
-    canvas.width = canvas.height = 21 * tile;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#101211';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    Array.from(coin.pixels).forEach((index, i) => {
-      ctx.fillStyle = '#' + window.BlockArt.FEE_COLORS[parseInt(index,36)];
-      ctx.fillRect((i%21)*tile+1, Math.floor(i/21)*tile+1, tile-2, tile-2);
+    const label = safe(coin.name + ' pixel artwork');
+    if (!/^[0-9a-i]{441}$/.test(coin.pixels)) return `<img src="${safe(coin.image)}" alt="${label}">`;
+    const tiles = Array.from({length:19}, () => []);
+    Array.from(coin.pixels).forEach((value, index) => {
+      const column = index % 21, row = Math.floor(index / 21);
+      tiles[parseInt(value,36)].push(`M${column} ${row}h1v1h-1z`);
     });
-    return canvas.toDataURL('image/png');
+    const fills = tiles.map((paths,index) => paths.length
+      ? `<path fill="#${window.BlockArt.FEE_COLORS[index]}" d="${paths.join('')}"/>` : '').join('');
+    const lines = Array.from({length:20}, (_,i) => `M${i+1} 0v21M0 ${i+1}h21`).join('');
+    return `<svg class="coin-pixels" viewBox="0 0 21 21" role="img" aria-label="${label}" shape-rendering="crispEdges">${fills}<path class="pixel-lines" d="${lines}" fill="none" stroke="#101211" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function card(c, href, route) {
     const network = c.network === 'devnet' ? 'Devnet' : 'Finalized';
     return `<a class="cc" href="${safe(href)}" ${route ? 'data-go="'+safe(route)+'"' : ''}>
-      <div class="cc-img"><img src="${safe(artwork(c))}" alt="${safe(c.name)} pixel artwork" loading="lazy"></div>
+      <div class="cc-img">${artwork(c)}</div>
       <div class="cc-t"><div class="coin-name"><div class="cc-n">${safe(c.name)}</div><div class="cc-s">$${safe(c.symbol)}</div></div><div class="cc-m"><span aria-label="Market cap unavailable">—</span><small>mcap${c.network==='devnet'?' · Devnet':''}</small></div></div>
       <div class="cc-f"><span class="chip">${network}</span><time title="${c.createdAt?safe(formatTime(c.createdAt)):''}">${age(c.createdAt)}</time></div></a>`;
   }
@@ -35,7 +34,8 @@
     const suffix = devnet ? '?cluster=devnet' : '';
     const explorer = (kind, id) => 'https://explorer.solana.com/'+kind+'/'+encodeURIComponent(id)+suffix;
     const external = (text, href, css='') => `<a class="${css}" href="${safe(href)}" target="_blank" rel="noopener noreferrer">${safe(text)}</a>`;
-    const image = safe(artwork(c));
+    const image = artwork(c);
+    const market = devnet ? 'https://pump.fun/' : 'https://pump.fun/coin/'+encodeURIComponent(c.mint);
     const fact = (label, value, title='') => `<div><i>${label}</i><b title="${safe(title)}">${safe(value)}</b></div>`;
     const row = (label, html) => `<div><span>${label}</span><span>${html}</span></div>`;
     const proof = (label, id, kind) => id ? row(label, external(short(id), explorer(kind,id),'mono')) : '';
@@ -52,13 +52,13 @@
     const fees = Number.isInteger(c.fee) && Number.isInteger(c.artFee) ? row('Network fees',safe(((c.fee+c.artFee)/1e9).toFixed(6))+' SOL') : '';
     const reward = c.holderReward === false ? 'Off' : c.holderReward === true ? 'On' : 'Unverified';
     app.innerHTML=`<section class="pg coin-page"><div class="wrap">
-      <div class="ch"><img src="${image}" alt="${safe(c.name)} pixel artwork"><div class="coin-identity"><div class="coin-status"><span class="chip">Finalized${devnet?' · Devnet':''}</span></div><h1 class="${c.name.length>15?'long-title':''}">${safe(c.name)}<span>$${safe(c.symbol)}</span></h1>
+      <div class="ch">${image}<div class="coin-identity"><div class="coin-status"><span class="chip">Finalized${devnet?' · Devnet':''}</span></div><h1 class="${c.name.length>15?'long-title':''}">${safe(c.name)}<span>$${safe(c.symbol)}</span></h1>
       <button type="button" class="ca coin-mint" title="Copy the mint">${safe(c.mint)}</button></div>
-      <div class="acts">${devnet?external('Issuance transaction',explorer('tx',c.launchTx),'bt gd'):external('Trade on pump.fun','https://pump.fun/coin/'+encodeURIComponent(c.mint),'bt gd')}
-      ${external('Solscan','https://solscan.io/token/'+encodeURIComponent(c.mint)+suffix,'bt ol')}</div></div>
+      <div class="coin-market"><div class="acts">${external('Trade on pump.fun',market,'bt gd')}
+      ${external('Solscan','https://solscan.io/token/'+encodeURIComponent(c.mint)+suffix,'bt ol')}</div>${devnet?'<small>Devnet token · opens the pump.fun homepage</small>':''}</div></div>
       <div class="facts">${fact('Market cap','—','Market data unavailable')}${fact('Solana slot',c.slot?.toLocaleString('en-US') ?? '—')}${fact('Transactions',c.record && c.launchTx ? 2 : '—','Artwork record and token issuance')}${fact('Launched',age(c.createdAt),c.createdAt?formatTime(c.createdAt):'')}</div>
       <div class="cg"><div class="box bbox"><h3>The block</h3><p>${safe(c.description)}${c.description?' ':''}The tiles below reproduce the artwork recorded on Solana.</p>
-      <ol class="steps">${steps}</ol><div class="bview"><img src="${image}" alt="21 by 21 pixel artwork for ${safe(c.name)}"><div class="blabel"><span>21 × 21 pixels</span><span class="qs">Recorded artwork</span></div></div></div>
+      <ol class="steps">${steps}</ol><div class="bview">${image}<div class="blabel"><span>21 × 21 pixels</span><span class="qs">Recorded artwork</span></div></div></div>
       <div class="box"><h3>Holder rewards</h3><p>${c.holderReward===false?'The creator launched this token with pump.fun holder rewards turned off.':c.holderReward===true?'The creator enabled pump.fun holder rewards at launch.':'The issuance record does not specify a holder reward setting.'}</p>
       <div class="kv">${row('Holder rewards',reward)}${row('Network',devnet?'Solana Devnet':'Solana')}${row('Launch venue','pump.fun')}</div></div>
       <div class="box"><h3>Launch</h3><div class="kv">${row('Venue','pump.fun')}${proof('Launched by',c.creator,'address')}${c.createdAt?row('Launch time',safe(formatTime(c.createdAt))):''}${proof('Artwork record',c.record,'tx')}${proof('Issuance',c.launchTx,'tx')}${fees}</div></div></div></div></section>`;

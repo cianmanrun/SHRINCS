@@ -29,3 +29,14 @@
 .coin-page .steps summary {cursor:pointer;list-style:none}
 .coin-page .steps summary::-webkit-details-marker {display:none}
 .coin-page .steps details > small {display:block}
+
+.coin-pixels {display:block;aspect-ratio:1}
+.cc-img > .coin-pixels,.bview > .coin-pixels {width:100%;height:auto}
+.ch > .coin-pixels {width:clamp(96px,12vw,136px);height:auto;flex:none;border:1px solid var(--line)}
+.cc-img:has(> .coin-pixels) {border-radius:0}
+.coin-pixels .pixel-lines {stroke-width:1px}
+.bview > .coin-pixels .pixel-lines {stroke-width:2px}
+.coin-market {margin-left:auto}
+.coin-market small {display:block;text-align:right;margin-top:6px;color:var(--mute);font:11px var(--mono)}
+@media(max-width:960px){.coin-market{margin-left:0}.coin-market small{text-align:left}}
+@media(max-width:600px){.coin-market{width:100%}}
